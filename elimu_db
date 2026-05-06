@@ -1,0 +1,74 @@
+CREATE TABLE schools (
+    id SERIAL PRIMARY KEY,
+    school_name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(50) DEFAULT 'admin',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE students (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    full_name VARCHAR(255) NOT NULL,
+    grade_level VARCHAR(50),
+    parent_contact VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE teachers (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    subject VARCHAR(100),
+    phone VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE parents (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    student_id INTEGER REFERENCES students(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE classes (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    class_name VARCHAR(100) NOT NULL,
+    teacher_id INTEGER REFERENCES teachers(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE attendance (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    student_id INTEGER REFERENCES students(id),
+    class_id INTEGER REFERENCES classes(id),
+    date DATE DEFAULT CURRENT_DATE,
+    status VARCHAR(20) DEFAULT 'present',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE grades (
+    id SERIAL PRIMARY KEY,
+    school_id INTEGER REFERENCES schools(id),
+    student_id INTEGER REFERENCES students(id),
+    class_id INTEGER REFERENCES classes(id),
+    score NUMERIC(5,2),
+    grade VARCHAR(5),
+    term VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

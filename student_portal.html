@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimu System | Student Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+        /* LOGIN */
+        .login-wrap { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
+        .login-card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 420px; }
+        .login-card h2 { text-align: center; color: #1e293b; margin-bottom: 6px; font-size: 1.5rem; }
+        .login-card p { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 1.5rem; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+        .login-card input { width: 100%; padding: 11px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 15px; margin-bottom: 1rem; outline: none; font-family: Arial, sans-serif; }
+        .login-card input:focus { border-color: #2563eb; }
+        .login-card button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: Arial, sans-serif; }
+        .login-card button:hover { background: #1d4ed8; }
+        .login-card button:disabled { background: #93c5fd; cursor: not-allowed; }
+        .footer-link { text-align: center; margin-top: 1rem; font-size: 14px; color: #64748b; }
+        .footer-link a { color: #2563eb; font-weight: 700; text-decoration: none; }
+
+        /* PORTAL */
+        .portal-wrap { display: none; }
+        .topbar { background: #1e293b; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .topbar h1 { font-size: 1.2rem; }
+        .logout-btn { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .tabs { display: flex; gap: 8px; padding: 16px 20px; background: white; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
+        .tab { padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; border: none; background: #f1f5f9; color: #64748b; white-space: nowrap; font-family: Arial, sans-serif; }
+        .tab.active { background: #1e293b; color: white; }
+        .main { padding: 24px 20px; max-width: 760px; margin: 0 auto; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* PROFILE CARD */
+        .profile-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden; margin-bottom: 20px; }
+        .profile-header { background: linear-gradient(135deg, #1e293b, #334155); color: white; padding: 28px 24px; display: flex; align-items: center; gap: 20px; }
+        .avatar-wrap { position: relative; flex-shrink: 0; }
+        .avatar-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid white; }
+        .avatar-placeholder { width: 80px; height: 80px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: white; border: 3px solid white; }
+        .avatar-upload-btn { position: absolute; bottom: 0; right: 0; background: #2563eb; border: 2px solid white; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; }
+        .profile-header h2 { font-size: 1.3rem; margin-bottom: 4px; }
+        .profile-header p { font-size: 13px; color: #94a3b8; }
+        .profile-body { padding: 20px; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .info-item .info-label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-item .info-value { font-size: 15px; color: #1e293b; font-weight: 500; margin-top: 3px; }
+
+        .edit-form { background: #f8fafc; padding: 16px; border-radius: 10px; margin-top: 16px; }
+        .edit-form h4 { font-size: 14px; color: #1e293b; margin-bottom: 12px; font-weight: 700; }
+        .edit-form input { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; font-family: Arial, sans-serif; margin-bottom: 10px; }
+        .edit-form input:focus { border-color: #2563eb; }
+        .save-btn { padding: 10px 24px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: Arial, sans-serif; }
+        .save-btn:hover { background: #1d4ed8; }
+
+        /* TABLES */
+        .table-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden; margin-bottom: 20px; }
+        .table-header { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #1e293b; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 300px; }
+        th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; background: #f8fafc; }
+        td { padding: 14px 16px; font-size: 14px; border-top: 1px solid #e2e8f0; color: #1e293b; }
+        tr:hover td { background: #f8fafc; }
+        .empty { text-align: center; padding: 40px; color: #64748b; font-size: 14px; }
+
+        /* BADGES */
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .badge-active { background: #f0fdf4; color: #166534; }
+        .badge-inactive { background: #fef2f2; color: #dc2626; }
+        .badge-pending { background: #fefce8; color: #854d0e; }
+        .badge-approved { background: #f0fdf4; color: #166534; }
+        .badge-pass { background: #f0fdf4; color: #166534; }
+        .badge-fail { background: #fef2f2; color: #dc2626; }
+
+        /* MESSAGES */
+        .msg { padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; display: none; }
+        .msg.success { background: #f0fdf4; color: #166534; }
+        .msg.error { background: #fef2f2; color: #dc2626; }
+
+        /* RESULTS */
+        .results-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .result-stat { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); text-align: center; }
+        .result-stat .rs-number { font-size: 1.8rem; font-weight: 800; color: #1e293b; }
+        .result-stat .rs-label { font-size: 12px; color: #64748b; margin-top: 4px; }
+        .download-btn { background: #f0fdf4; color: #166534; border: 1.5px solid #bbf7d0; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: Arial, sans-serif; }
+        .download-btn:hover { background: #dcfce7; }
+
+        /* SEMESTER REG */
+        .reg-form { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 20px; }
+        .reg-form h3 { font-size: 15px; color: #1e293b; margin-bottom: 16px; }
+        .reg-form select, .reg-form input { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; font-family: Arial, sans-serif; background: white; margin-bottom: 12px; }
+        .unit-checkbox { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+        .unit-checkbox:hover { background: #f8fafc; border-color: #2563eb; }
+        .unit-checkbox input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #2563eb; }
+        .unit-checkbox label { cursor: pointer; font-size: 14px; color: #1e293b; flex: 1; }
+        .unit-code { font-size: 11px; color: #64748b; font-family: monospace; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+
+        @media (max-width: 480px) {
+            .main { padding: 16px; }
+            .profile-header { flex-direction: column; text-align: center; }
+            .info-grid { grid-template-columns: 1fr 1fr; }
+            .results-summary { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-wrap" id="loginWrap">
+        <div class="login-card">
+            <h2>🎓 Elimu System</h2>
+            <p>Student Portal — Sign In</p>
+            <label>Admission Number</label>
+            <input type="text" id="admNumber" placeholder="e.g. ADM-2026-0001" />
+            <label>Password</label>
+            <input type="password" id="portalPwd" placeholder="••••••••" />
+            <button id="loginBtn" onclick="studentLogin()">Sign In</button>
+            <div id="loginMsg" class="msg" style="margin-top:12px;text-align:center;display:none;"></div>
+            <div class="footer-link">
+                <a href="login.html">← Admin Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTAL -->
+    <div class="portal-wrap" id="portalWrap">
+        <div class="topbar">
+            <h1>🎓 Student Portal</h1>
+            <button class="logout-btn" onclick="portalLogout()">Logout</button>
+        </div>
+        <div class="tabs">
+            <button class="tab" onclick="showTab('fees', this)">💰 My Fees</button>
+            <button class="tab active" onclick="showTab('profile', this)">👤 My Profile</button>
+            <button class="tab" onclick="showTab('subjects', this)" id="subjectsTab">📖 My Subjects</button>
+            <button class="tab" onclick="showTab('results', this)">📊 My Results</button>
+            <button class="tab" onclick="showTab('register', this)" id="registerTab" style="display:none;">📋 Semester Registration</button>
+            <button class="tab" onclick="showTab('history', this)" id="historyTab" style="display:none;">🗂️ My Registrations</button>
+        </div>
+        <div class="main">
+
+            <!-- PROFILE -->
+            <div id="profile" class="section active">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="avatar-wrap">
+                            <div id="avatarDisplay"></div>
+                            <label for="photoUpload" class="avatar-upload-btn" title="Upload photo">📷</label>
+                            <input type="file" id="photoUpload" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+                        </div>
+                        <div>
+                            <h2 id="profileName">—</h2>
+                            <p id="profileAdm">—</p>
+                            <p id="profileSchool" style="margin-top:2px;font-size:12px;"></p>
+                        </div>
+                    </div>
+                    <div class="profile-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Class / Level</div>
+                                <div class="info-value" id="profileClass">—</div>
+                            </div>
+                            <div class="info-item" id="yearOfStudyItem" style="display:none;">
+                                <div class="info-label">Year of Study</div>
+                                <div class="info-value" id="profileYear">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Gender</div>
+                                <div class="info-value" id="profileGender">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Status</div>
+                                <div class="info-value" id="profileStatus">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Parent / Guardian</div>
+                                <div class="info-value" id="profileParent">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Parent Phone</div>
+                                <div class="info-value" id="profileParentPhone">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">My Email</div>
+                                <div class="info-value" id="profileEmail">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">My Phone</div>
+                                <div class="info-value" id="profilePhone">—</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Enrolled</div>
+                                <div class="info-value" id="profileEnrolled">—</div>
+                            </div>
+                        </div>
+                        <div class="edit-form">
+                            <h4>✏️ Update My Contact Info</h4>
+                            <div id="editMsg" class="msg"></div>
+                            <input type="email" id="editEmail" placeholder="Your Email Address" />
+                            <input type="text" id="editPhone" placeholder="Your Phone Number" />
+                            <button class="save-btn" onclick="updateProfile()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<!-- FEES -->
+<div id="fees" class="section">
+    <div class="results-summary">
+        <div class="result-stat">
+            <div class="rs-number" id="feesTotalFees">—</div>
+            <div class="rs-label">Total Fees</div>
+        </div>
+        <div class="result-stat">
+            <div class="rs-number" id="feesTotalPaid">—</div>
+            <div class="rs-label">Total Paid</div>
+        </div>
+        <div class="result-stat">
+            <div class="rs-number" id="feesBalance">—</div>
+            <div class="rs-label">Balance</div>
+        </div>
+    </div>
+
+    <div class="table-card" style="margin-bottom:20px;">
+        <div class="table-header">📋 Fee Structure</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Fee Name</th><th>Amount</th><th>Term</th><th>Year</th></tr>
+                </thead>
+                <tbody id="portalFeeStructureTable">
+                    <tr><td colspan="4" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            💳 My Payment History
+            <button class="download-btn" onclick="downloadFeeStatement()">⬇️ Download Statement</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Receipt No</th><th>Amount</th><th>Method</th><th>Term</th><th>Year</th><th>Date</th></tr>
+                </thead>
+                <tbody id="portalPaymentTable">
+                    <tr><td colspan="6" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+            <!-- SUBJECTS / UNITS -->
+            <div id="subjects" class="section">
+                <div class="table-card">
+                    <div class="table-header" id="subjectsTableTitle">📖 My Subjects</div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th id="codeHeader" style="display:none;">Code</th>
+                                    <th>Subject / Unit</th>
+                                    <th id="semHeader" style="display:none;">Semester</th>
+                                    <th id="teacherHeader">Teacher</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectsTable">
+                                <tr><td colspan="4" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div id="results" class="section">
+                <div class="results-summary">
+                    <div class="result-stat">
+                        <div class="rs-number" id="totalSubjects">—</div>
+                        <div class="rs-label">Subjects</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="rs-number" id="avgScore">—</div>
+                        <div class="rs-label">Average Score</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="rs-number" id="passCount">—</div>
+                        <div class="rs-label">Passed</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="rs-number" id="failCount">—</div>
+                        <div class="rs-label">Failed</div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        📊 My Results
+                        <button class="download-btn" onclick="downloadResults()">⬇️ Download PDF</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th id="resCodeHeader" style="display:none;">Code</th>
+                                    <th>Subject / Unit</th>
+                                    <th>Score</th>
+                                    <th>Grade</th>
+                                    <th id="termHeader">Term</th>
+                                    <th id="resSemHeader" style="display:none;">Semester</th>
+                                    <th>Year</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTable">
+                                <tr><td colspan="8" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEMESTER REGISTRATION -->
+            <div id="register" class="section">
+                <div class="reg-form">
+                    <h3>📋 Register for Semester</h3>
+                    <div id="regMsg" class="msg"></div>
+                    <select id="regSemester">
+                        <option value="">-- Select Semester --</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Trimester 1">Trimester 1</option>
+                        <option value="Trimester 2">Trimester 2</option>
+                        <option value="Trimester 3">Trimester 3</option>
+                    </select>
+                    <input type="text" id="regYear" placeholder="Academic Year (e.g. 2026)" />
+                    <p style="font-size:13px;font-weight:600;color:#374151;margin-bottom:10px;">Select Units to Register:</p>
+                    <div id="unitCheckboxes">
+                        <p style="color:#64748b;font-size:14px;">Loading units...</p>
+                    </div>
+                    <button class="save-btn" onclick="registerSemester()" style="margin-top:8px;">Submit Registration</button>
+                </div>
+            </div>
+
+            <!-- REGISTRATION HISTORY -->
+            <div id="history" class="section">
+                <div class="table-card">
+                    <div class="table-header">🗂️ My Registration History</div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Semester</th><th>Year</th><th>Units Registered</th><th>Status</th><th>Date</th></tr>
+                            </thead>
+                            <tbody id="historyTable">
+                                <tr><td colspan="5" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let studentToken = localStorage.getItem('studentToken');
+        async function checkStudentToken() {
+    if (!studentToken) return;
+    try {
+        const res = await fetch('http://localhost:5000/api/student/profile', {
+            headers: { 'x-auth-token': studentToken }
+        });
+        if (res.status === 401) {
+            localStorage.removeItem('studentToken');
+            localStorage.removeItem('portalSchoolName');
+            localStorage.removeItem('portalEducationLevel');
+            window.location.reload();
+        }
+    } catch (err) {
+        console.error('Student token check failed:', err);
+    }
+}
+checkStudentToken();
+        let studentData = null;
+        let portalEducationLevel = '';
+        let portalUnits = [];
+        let portalResults = [];
+        const higherLevels = ['university', 'tvet', 'college'];
+
+        if (studentToken) { initPortal(); }
+
+        async function studentLogin() {
+            const admissionNumber = document.getElementById('admNumber').value.trim();
+            const password = document.getElementById('portalPwd').value.trim();
+            const btn = document.getElementById('loginBtn');
+            if (!admissionNumber || !password) { showLoginMsg('Please fill in all fields.', 'error'); return; }
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+            try {
+                const res = await fetch('http://localhost:5000/api/student/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ admissionNumber, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('studentToken', data.token);
+                    localStorage.setItem('portalSchoolName', data.schoolName);
+                    localStorage.setItem('portalEducationLevel', data.educationLevel);
+                    studentToken = data.token;
+                    initPortal();
+                } else {
+                    showLoginMsg(data.error, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                }
+            } catch (err) {
+                showLoginMsg('Cannot reach server.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+
+        function showLoginMsg(text, type) {
+            const msg = document.getElementById('loginMsg');
+            msg.textContent = text;
+            msg.className = 'msg ' + type;
+            msg.style.display = 'block';
+        }
+
+        function initPortal() {
+            portalEducationLevel = localStorage.getItem('portalEducationLevel') || 'primary';
+            const isHigher = higherLevels.includes(portalEducationLevel);
+            document.getElementById('loginWrap').style.display = 'none';
+            document.getElementById('portalWrap').style.display = 'block';
+
+            if (isHigher) {
+                document.getElementById('registerTab').style.display = '';
+                document.getElementById('historyTab').style.display = '';
+                document.getElementById('subjectsTab').textContent = '📖 My Units';
+                document.getElementById('subjectsTableTitle').textContent = '📖 My Units';
+                document.getElementById('codeHeader').style.display = '';
+                document.getElementById('semHeader').style.display = '';
+                document.getElementById('resCodeHeader').style.display = '';
+                document.getElementById('resSemHeader').style.display = '';
+                document.getElementById('teacherHeader').textContent = 'Lecturer';
+                document.getElementById('termHeader').style.display = 'none';
+                document.getElementById('yearOfStudyItem').style.display = '';
+            }
+
+            loadProfile();
+            loadSubjects();
+            loadResults();
+            if (isHigher) { loadRegistrations(); }
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('http://localhost:5000/api/student/profile', { headers: { 'x-auth-token': studentToken } });
+                studentData = await res.json();
+                const schoolName = localStorage.getItem('portalSchoolName') || '';
+                const initials = studentData.full_name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+
+                const avatarDisplay = document.getElementById('avatarDisplay');
+                if (studentData.passport_photo) {
+                    avatarDisplay.innerHTML = `<img src="${studentData.passport_photo}" class="avatar-img" alt="Photo" />`;
+                } else {
+                    avatarDisplay.innerHTML = `<div class="avatar-placeholder">${initials}</div>`;
+                }
+
+                document.getElementById('profileName').textContent = studentData.full_name;
+                document.getElementById('profileAdm').textContent = `Adm: ${studentData.admission_number}`;
+                document.getElementById('profileSchool').textContent = schoolName;
+                document.getElementById('profileClass').textContent = studentData.grade_level || '—';
+                document.getElementById('profileYear').textContent = studentData.year_of_study || '—';
+                document.getElementById('profileGender').textContent = studentData.gender ? studentData.gender.charAt(0).toUpperCase() + studentData.gender.slice(1) : '—';
+                document.getElementById('profileStatus').innerHTML = `<span class="badge badge-${studentData.status||'active'}">${studentData.status||'active'}</span>`;
+                document.getElementById('profileParent').textContent = studentData.parent_name || studentData.parent_contact || '—';
+                document.getElementById('profileParentPhone').textContent = studentData.parent_phone || '—';
+                document.getElementById('profileEmail').textContent = studentData.email || 'Not set';
+                document.getElementById('profilePhone').textContent = studentData.phone || 'Not set';
+                document.getElementById('profileEnrolled').textContent = new Date(studentData.created_at).toLocaleDateString('en-KE');
+                if (studentData.email) document.getElementById('editEmail').value = studentData.email;
+                if (studentData.phone) document.getElementById('editPhone').value = studentData.phone;
+            } catch (err) { console.error('Error loading profile:', err); }
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { alert('Photo must be under 2MB.'); return; }
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64 = e.target.result;
+                try {
+                    const res = await fetch('http://localhost:5000/api/student/profile', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'x-auth-token': studentToken },
+                        body: JSON.stringify({ passportPhoto: base64 })
+                    });
+                    if (res.ok) {
+                        document.getElementById('avatarDisplay').innerHTML = `<img src="${base64}" class="avatar-img" alt="Photo" />`;
+                        alert('✅ Photo uploaded successfully!');
+                    } else { alert('Failed to upload photo.'); }
+                } catch (err) { alert('Error uploading photo.'); }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function updateProfile() {
+            const email = document.getElementById('editEmail').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            try {
+                const res = await fetch('http://localhost:5000/api/student/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': studentToken },
+                    body: JSON.stringify({ email, phone })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showPortalMsg('editMsg', '✅ Profile updated successfully!', 'success');
+                    loadProfile();
+                } else { showPortalMsg('editMsg', data.error || 'Failed.', 'error'); }
+            } catch (err) { showPortalMsg('editMsg', 'Error updating profile.', 'error'); }
+        }
+
+        async function loadSubjects() {
+            try {
+                const res = await fetch('http://localhost:5000/api/student/units', { headers: { 'x-auth-token': studentToken } });
+                portalUnits = await res.json();
+                const isHigher = higherLevels.includes(portalEducationLevel);
+                const tbody = document.getElementById('subjectsTable');
+                if (portalUnits.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No subjects found for your class yet.</td></tr>'; return; }
+                tbody.innerHTML = portalUnits.map(u => `
+                    <tr>
+                        ${isHigher ? `<td><span style="font-family:monospace;font-size:12px;background:#f1f5f9;padding:2px 6px;border-radius:4px;">${u.unit_code || '—'}</span></td>` : ''}
+                        <td><strong>${u.subject_name}</strong></td>
+                        ${isHigher ? `<td>${u.semester || '—'}</td>` : ''}
+                        <td>${u.teacher_name || '—'}</td>
+                    </tr>`).join('');
+
+                // Populate checkboxes for semester registration
+                if (isHigher) {
+                    const checkboxDiv = document.getElementById('unitCheckboxes');
+                    if (portalUnits.length === 0) {
+                        checkboxDiv.innerHTML = '<p style="color:#64748b;font-size:14px;">No units available.</p>';
+                    } else {
+                        checkboxDiv.innerHTML = portalUnits.map(u => `
+                            <div class="unit-checkbox">
+                                <input type="checkbox" id="unit_${u.id}" value="${u.subject_name}" />
+                                <label for="unit_${u.id}">
+                                    ${u.subject_name}
+                                    ${u.unit_code ? `<span class="unit-code">${u.unit_code}</span>` : ''}
+                                </label>
+                            </div>`).join('');
+                    }
+                }
+            } catch (err) {
+                document.getElementById('subjectsTable').innerHTML = '<tr><td colspan="4" class="empty">Error loading subjects.</td></tr>';
+            }
+        }
+
+       async function loadResults() {
+    try {
+        // Load general results
+        const res1 = await fetch('http://localhost:5000/api/student/results', { headers: { 'x-auth-token': studentToken } });
+        portalResults = await res1.json();
+
+        // Load exam results
+        const res2 = await fetch('http://localhost:5000/api/student/exam-results', { headers: { 'x-auth-token': studentToken } });
+        const examResults = await res2.json();
+
+        const isHigher = higherLevels.includes(portalEducationLevel);
+        const tbody = document.getElementById('resultsTable');
+        const allResults = [...portalResults, ...examResults];
+
+        if (allResults.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty">No results available yet.</td></tr>';
+            document.getElementById('totalSubjects').textContent = '0';
+            document.getElementById('avgScore').textContent = '—';
+            document.getElementById('passCount').textContent = '0';
+            document.getElementById('failCount').textContent = '0';
+            return;
+        }
+
+        const scores = allResults.filter(r => r.score !== null || r.marks_obtained !== null)
+            .map(r => parseFloat(r.score || r.marks_obtained));
+        const avg = scores.length ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : '—';
+        const passed = scores.filter(s => s >= 50).length;
+        const failed = scores.filter(s => s < 50).length;
+
+        document.getElementById('totalSubjects').textContent = allResults.length;
+        document.getElementById('avgScore').textContent = avg + (avg !== '—' ? '%' : '');
+        document.getElementById('passCount').textContent = passed;
+        document.getElementById('failCount').textContent = failed;
+
+        tbody.innerHTML = allResults.map(r => {
+            const score = r.score || r.marks_obtained;
+            const subject = r.subject_name;
+            const grade = r.grade || '—';
+            const remarks = r.remarks || '—';
+            const term = r.term || '—';
+            const semester = r.semester || '—';
+            const year = r.academic_year || '—';
+            const scoreClass = score !== null ? (parseFloat(score) >= 50 ? 'badge-pass' : 'badge-fail') : '';
+            return `<tr>
+                ${isHigher ? `<td><span style="font-family:monospace;font-size:12px;">${r.unit_code || '—'}</span></td>` : ''}
+                <td><strong>${subject}</strong></td>
+                <td>${score !== null ? `<span class="badge ${scoreClass}">${score}%</span>` : '—'}</td>
+                <td>${grade}</td>
+                ${!isHigher ? `<td>${term}</td>` : ''}
+                ${isHigher ? `<td>${semester}</td>` : ''}
+                <td>${year}</td>
+                <td>${remarks}</td>
+            </tr>`;
+        }).join('');
+    } catch (err) {
+        document.getElementById('resultsTable').innerHTML = '<tr><td colspan="8" class="empty">Error loading results.</td></tr>';
+    }
+}
+        function downloadResults() {
+            if (portalResults.length === 0) { alert('No results to download yet.'); return; }
+            const isHigher = higherLevels.includes(portalEducationLevel);
+            const schoolName = localStorage.getItem('portalSchoolName') || 'School';
+            const name = studentData ? studentData.full_name : 'Student';
+            const adm = studentData ? studentData.admission_number : '';
+            const cls = studentData ? studentData.grade_level : '';
+            const now = new Date().toLocaleDateString('en-KE');
+
+            let tableRows = portalResults.map(r => `
+                <tr>
+                    ${isHigher ? `<td>${r.unit_code || '—'}</td>` : ''}
+                    <td>${r.subject_name}</td>
+                    <td>${r.score !== null ? r.score + '%' : '—'}</td>
+                    <td>${r.grade || '—'}</td>
+                    ${!isHigher ? `<td>${r.term || '—'}</td>` : ''}
+                    ${isHigher ? `<td>${r.semester || '—'}</td>` : ''}
+                    <td>${r.academic_year || '—'}</td>
+                    <td>${r.remarks || '—'}</td>
+                </tr>`).join('');
+
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+            <title>Results - ${name}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+                .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #1e293b; padding-bottom: 16px; }
+                .header h1 { font-size: 1.5rem; }
+                .header h2 { font-size: 1.1rem; color: #64748b; margin-top: 4px; }
+                .info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; font-size: 14px; }
+                .info span { color: #64748b; }
+                table { width: 100%; border-collapse: collapse; font-size: 14px; }
+                th { background: #1e293b; color: white; padding: 10px 12px; text-align: left; }
+                td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+                tr:nth-child(even) td { background: #f8fafc; }
+                .footer { margin-top: 30px; font-size: 12px; color: #64748b; text-align: center; }
+            </style></head><body>
+            <div class="header">
+                <h1>🎓 ${schoolName}</h1>
+                <h2>Academic Results Report</h2>
+            </div>
+            <div class="info">
+                <div><span>Name:</span> <strong>${name}</strong></div>
+                <div><span>Admission No:</span> <strong>${adm}</strong></div>
+                <div><span>Class / Level:</span> <strong>${cls}</strong></div>
+                <div><span>Date Generated:</span> <strong>${now}</strong></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        ${isHigher ? '<th>Code</th>' : ''}
+                        <th>Subject / Unit</th><th>Score</th><th>Grade</th>
+                        ${!isHigher ? '<th>Term</th>' : ''}
+                        ${isHigher ? '<th>Semester</th>' : ''}
+                        <th>Year</th><th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+            <div class="footer">Generated by Elimu System | ${now}</div>
+            </body></html>`;
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Results_${name.replace(/\s/g,'_')}_${adm}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function registerSemester() {
+            const semester = document.getElementById('regSemester').value;
+            const academicYear = document.getElementById('regYear').value.trim();
+            if (!semester) { showPortalMsg('regMsg', 'Please select a semester.', 'error'); return; }
+            if (!academicYear) { showPortalMsg('regMsg', 'Please enter academic year.', 'error'); return; }
+            const checked = Array.from(document.querySelectorAll('#unitCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+            if (checked.length === 0) { showPortalMsg('regMsg', 'Please select at least one unit.', 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/student/register-semester', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': studentToken },
+                    body: JSON.stringify({ semester, academicYear, unitsRegistered: checked })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showPortalMsg('regMsg', '✅ Registration submitted successfully!', 'success');
+                    document.getElementById('regSemester').value = '';
+                    document.getElementById('regYear').value = '';
+                    document.querySelectorAll('#unitCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = false);
+                    loadRegistrations();
+                } else { showPortalMsg('regMsg', data.error || 'Failed.', 'error'); }
+            } catch (err) { showPortalMsg('regMsg', 'Error submitting.', 'error'); }
+        }
+
+        async function loadRegistrations() {
+            try {
+                const res = await fetch('http://localhost:5000/api/student/registrations', { headers: { 'x-auth-token': studentToken } });
+                const regs = await res.json();
+                const tbody = document.getElementById('historyTable');
+                if (regs.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No registrations yet.</td></tr>'; return; }
+                tbody.innerHTML = regs.map(r => `
+                    <tr>
+                        <td>${r.semester}</td>
+                        <td>${r.academic_year}</td>
+                        <td style="font-size:13px;">${Array.isArray(r.units_registered) ? r.units_registered.join(', ') : '—'}</td>
+                        <td><span class="badge badge-${r.status}">${r.status}</span></td>
+                        <td>${new Date(r.created_at).toLocaleDateString('en-KE')}</td>
+                    </tr>`).join('');
+            } catch (err) {
+                document.getElementById('historyTable').innerHTML = '<tr><td colspan="5" class="empty">Error loading registrations.</td></tr>';
+            }
+        }
+
+        function showTab(tab, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function showPortalMsg(id, text, type) {
+            const msg = document.getElementById(id);
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = 'msg ' + type;
+            msg.style.display = 'block';
+            setTimeout(() => { msg.style.display = 'none'; }, 4000);
+        }
+
+        function portalLogout() {
+            localStorage.removeItem('studentToken');
+            localStorage.removeItem('portalSchoolName');
+            localStorage.removeItem('portalEducationLevel');
+            window.location.reload();
+        }
+        async function loadFees() {
+    try {
+        const res = await fetch('http://localhost:5000/api/student/fees', { headers: { 'x-auth-token': studentToken } });
+        const data = await res.json();
+
+        document.getElementById('feesTotalFees').textContent = `KES ${data.totalFees.toLocaleString()}`;
+        document.getElementById('feesTotalPaid').textContent = `KES ${data.totalPaid.toLocaleString()}`;
+        document.getElementById('feesBalance').textContent = `KES ${data.balance.toLocaleString()}`;
+        document.getElementById('feesBalance').style.color = data.balance > 0 ? '#dc2626' : '#166534';
+
+        const feesTbody = document.getElementById('portalFeeStructureTable');
+        if (data.feeStructures.length === 0) {
+            feesTbody.innerHTML = '<tr><td colspan="4" class="empty">No fee structure set yet.</td></tr>';
+        } else {
+            feesTbody.innerHTML = data.feeStructures.map(f => `
+                <tr>
+                    <td><strong>${f.fee_name}</strong></td>
+                    <td>KES ${parseFloat(f.amount).toLocaleString()}</td>
+                    <td>${f.term || '—'}</td>
+                    <td>${f.academic_year || '—'}</td>
+                </tr>`).join('');
+        }
+
+        const payTbody = document.getElementById('portalPaymentTable');
+        if (data.payments.length === 0) {
+            payTbody.innerHTML = '<tr><td colspan="6" class="empty">No payments recorded yet.</td></tr>';
+        } else {
+            payTbody.innerHTML = data.payments.map(p => `
+                <tr>
+                    <td><span style="font-family:monospace;font-size:12px;color:#2563eb;">${p.receipt_number}</span></td>
+                    <td><strong>KES ${parseFloat(p.amount_paid).toLocaleString()}</strong></td>
+                    <td>${p.payment_method || '—'}</td>
+                    <td>${p.term || '—'}</td>
+                    <td>${p.academic_year || '—'}</td>
+                    <td>${new Date(p.created_at).toLocaleDateString('en-KE')}</td>
+                </tr>`).join('');
+        }
+
+        // Store for download
+        window.portalFeesData = data;
+    } catch (err) {
+        console.error('Error loading fees:', err);
+    }
+}
+
+function downloadFeeStatement() {
+    const data = window.portalFeesData;
+    if (!data || !studentData) { alert('No fee data to download.'); return; }
+    const schoolName = localStorage.getItem('portalSchoolName') || 'School';
+    const now = new Date().toLocaleDateString('en-KE');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>Fee Statement - ${studentData.full_name}</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #1e293b; padding-bottom: 16px; }
+        .header h1 { font-size: 1.5rem; }
+        .summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+        .sum-card { background: #f8fafc; padding: 14px; border-radius: 8px; text-align: center; }
+        .sum-card .label { font-size: 12px; color: #64748b; }
+        .sum-card .value { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; }
+        th { background: #1e293b; color: white; padding: 10px 12px; text-align: left; }
+        td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+        h3 { margin: 20px 0 10px; font-size: 15px; }
+        .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #64748b; }
+    </style></head><body>
+    <div class="header">
+        <h1>🎓 ${schoolName}</h1>
+        <h2>Fee Statement</h2>
+        <p>${studentData.full_name} | ${studentData.admission_number} | ${studentData.grade_level}</p>
+    </div>
+    <div class="summary">
+        <div class="sum-card"><div class="label">Total Fees</div><div class="value">KES ${data.totalFees.toLocaleString()}</div></div>
+        <div class="sum-card"><div class="label">Total Paid</div><div class="value" style="color:#166534;">KES ${data.totalPaid.toLocaleString()}</div></div>
+        <div class="sum-card"><div class="label">Balance</div><div class="value" style="color:${data.balance > 0 ? '#dc2626' : '#166534'};">KES ${data.balance.toLocaleString()}</div></div>
+    </div>
+    <h3>Fee Structure</h3>
+    <table><thead><tr><th>Fee Name</th><th>Amount</th><th>Term</th><th>Year</th></tr></thead>
+    <tbody>${data.feeStructures.map(f => `<tr><td>${f.fee_name}</td><td>KES ${parseFloat(f.amount).toLocaleString()}</td><td>${f.term||'—'}</td><td>${f.academic_year||'—'}</td></tr>`).join('')}</tbody></table>
+    <h3>Payment History</h3>
+    <table><thead><tr><th>Receipt No</th><th>Amount</th><th>Method</th><th>Term</th><th>Year</th><th>Date</th></tr></thead>
+    <tbody>${data.payments.map(p => `<tr><td>${p.receipt_number}</td><td>KES ${parseFloat(p.amount_paid).toLocaleString()}</td><td>${p.payment_method||'—'}</td><td>${p.term||'—'}</td><td>${p.academic_year||'—'}</td><td>${new Date(p.created_at).toLocaleDateString('en-KE')}</td></tr>`).join('')}</tbody></table>
+    <div class="footer">Generated by Elimu System | ${now}</div>
+    </body></html>`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `FeeStatement_${studentData.full_name.replace(/\s/g,'_')}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+initPortal()
+loadProfile();
+loadSubjects();
+loadResults();
+loadFees(); // add this line
+if (higherLevels.includes(portalEducationLevel)) { loadRegistrations(); }
+    </script>
+</body>
+</html>

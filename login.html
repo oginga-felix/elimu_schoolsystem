@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimu System | Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+            font-size: 1.5rem;
+        }
+        p {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        input:focus { border-color: #2563eb; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #93c5fd; cursor: not-allowed; }
+        .msg {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .msg.error { background: #fef2f2; color: #dc2626; }
+        .msg.success { background: #f0fdf4; color: #166534; }
+        .footer {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 14px;
+            color: #64748b;
+        }
+        .footer a { color: #2563eb; font-weight: 700; text-decoration: none; }
+
+        @media (max-width: 480px) {
+            .card { padding: 1.5rem; }
+            h2 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎓 Elimu System</h2>
+        <p>Sign in to your school portal</p>
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="eg.admin@school.com" />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="eg.123••" />
+
+        <button id="loginBtn" onclick="login()">Sign In</button>
+        <div id="msg" class="msg" style="display:none"></div>
+
+        <div class="footer">
+            No account yet? <a href="signup.html">Register your school</a>
+        </div>
+    </div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+
+            if (!email || !password) {
+                showMsg('Please fill in all fields.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.role);
+                    localStorage.setItem('educationLevel', data.educationLevel || 'primary');
+                    localStorage.setItem('schoolName', data.schoolName || 'School');
+                    showMsg('Login successful! Redirecting...', 'success');
+                    setTimeout(() => { window.location.href = 'home.html'; }, 1500);
+                } else {
+                    showMsg(data.error, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                }
+            } catch (err) {
+                showMsg('Cannot reach server. Make sure node server.js is running.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+
+        function showMsg(text, type) {
+            const msg = document.getElementById('msg');
+            msg.textContent = text;
+            msg.className = 'msg ' + type;
+            msg.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

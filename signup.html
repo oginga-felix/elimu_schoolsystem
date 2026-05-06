@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimu System | Sign Up</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 460px;
+        }
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+            font-size: 1.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: border 0.2s;
+            font-family: Arial, sans-serif;
+            background: white;
+        }
+        input:focus, select:focus { border-color: #10b981; }
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        .level-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .level-card:hover { border-color: #10b981; background: #f0fdf4; }
+        .level-card.selected { border-color: #10b981; background: #f0fdf4; }
+        .level-card .icon { font-size: 1.6rem; margin-bottom: 6px; }
+        .level-card .name { font-size: 13px; font-weight: 600; color: #1e293b; }
+        .level-card .desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: Arial, sans-serif;
+        }
+        button:hover { background: #059669; }
+        button:disabled { background: #6ee7b7; cursor: not-allowed; }
+        .msg {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+        .msg.error { background: #fef2f2; color: #dc2626; }
+        .msg.success { background: #f0fdf4; color: #166534; }
+        .footer {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 14px;
+            color: #64748b;
+        }
+        .footer a { color: #10b981; font-weight: 700; text-decoration: none; }
+        @media (max-width: 480px) {
+            .card { padding: 1.5rem; }
+            h2 { font-size: 1.3rem; }
+            .level-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎓 Elimu System</h2>
+        <div class="subtitle">Create your school account</div>
+
+        <label>School Name</label>
+        <input type="text" id="schoolName" placeholder="e.g. Westside Academy" />
+
+        <label>Your Full Name</label>
+        <input type="text" id="fullName" placeholder="John Doe" />
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="admin@school.com" />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+
+        <div class="section-title">Select Your Education Level</div>
+        <div class="level-grid">
+            <div class="level-card" onclick="selectLevel('primary', this)">
+                <div class="icon">🏫</div>
+                <div class="name">Primary</div>
+                <div class="desc">PP1 – Grade 6</div>
+            </div>
+            <div class="level-card" onclick="selectLevel('junior_secondary', this)">
+                <div class="icon">📚</div>
+                <div class="name">Junior Secondary</div>
+                <div class="desc">Grade 7 – 9</div>
+            </div>
+            <div class="level-card" onclick="selectLevel('senior_secondary', this)">
+                <div class="icon">🎓</div>
+                <div class="name">Senior Secondary</div>
+                <div class="desc">Grade 10 – 12 / Form 1–4</div>
+            </div>
+            <div class="level-card" onclick="selectLevel('university', this)">
+                <div class="icon">🏛️</div>
+                <div class="name">University</div>
+                <div class="desc">Degree Programs</div>
+            </div>
+            <div class="level-card" onclick="selectLevel('tvet', this)">
+                <div class="icon">🔧</div>
+                <div class="name">TVET/Vocational</div>
+                <div class="desc">Technical Training</div>
+            </div>
+            <div class="level-card" onclick="selectLevel('college', this)">
+                <div class="icon">🏢</div>
+                <div class="name">College</div>
+                <div class="desc">Diploma & Certificate</div>
+            </div>
+        </div>
+
+        <button id="registerBtn">Create Account</button>
+        <div id="msg" class="msg"></div>
+
+        <div class="footer">
+            Already have an account? <a href="login.html">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        let selectedLevel = '';
+
+        function selectLevel(level, el) {
+            document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedLevel = level;
+        }
+
+        document.getElementById('registerBtn').addEventListener('click', async function() {
+            const schoolName = document.getElementById('schoolName').value.trim();
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const btn = document.getElementById('registerBtn');
+
+            if (!schoolName || !fullName || !email || !password) {
+                showMsg('Please fill in all fields.', 'error'); return;
+            }
+            if (!selectedLevel) {
+                showMsg('Please select your education level.', 'error'); return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Creating account...';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ schoolName, fullName, email, password, educationLevel: selectedLevel })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showMsg('Account created! Redirecting to login...', 'success');
+                    setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                } else {
+                    showMsg(data.error || 'Registration failed.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Create Account';
+                }
+            } catch (err) {
+                showMsg('Cannot reach server.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        });
+
+        function showMsg(text, type) {
+            const msg = document.getElementById('msg');
+            msg.textContent = text;
+            msg.className = 'msg ' + type;
+            msg.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimu System | Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; }
+        .topbar {
+            background: #1e293b; color: white; padding: 14px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar h1 { font-size: 1.2rem; }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .school-badge { background: #334155; padding: 6px 12px; border-radius: 8px; font-size: 12px; color: #94a3b8; }
+        .school-badge span { color: white; font-weight: 700; }
+        .logout-btn { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .logout-btn:hover { background: #dc2626; }
+        .tabs { display: flex; gap: 8px; padding: 16px 20px; background: white; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
+        .tab { padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; border: none; background: #f1f5f9; color: #64748b; white-space: nowrap; font-family: Arial, sans-serif; }
+        .tab.active { background: #1e293b; color: white; }
+        .main { padding: 24px 20px; max-width: 960px; margin: 0 auto; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); text-align: center; }
+        .stat-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .stat-card .number { font-size: 2rem; font-weight: 800; color: #1e293b; }
+        .stat-card .label { font-size: 13px; color: #64748b; margin-top: 4px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .class-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+        .class-tab { padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; border: 1.5px solid #e2e8f0; background: white; color: #64748b; font-family: Arial, sans-serif; white-space: nowrap; }
+        .class-tab.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .class-section { display: none; }
+        .class-section.active { display: block; }
+        .add-form { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 20px; }
+        .add-form h3 { font-size: 15px; color: #1e293b; margin-bottom: 16px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+        .add-form input, .add-form select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; font-family: Arial, sans-serif; background: white; }
+        .add-form input:focus, .add-form select:focus { border-color: #2563eb; }
+        .add-btn { padding: 10px 24px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: Arial, sans-serif; }
+        .add-btn:hover { background: #1d4ed8; }
+        .filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .search-bar { flex: 1; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; font-family: Arial, sans-serif; min-width: 160px; }
+        .search-bar:focus { border-color: #2563eb; }
+        .filter-row select { padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; font-family: Arial, sans-serif; background: white; cursor: pointer; }
+        .table-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden; }
+        .table-header { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #1e293b; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .count-badge { background: #eff6ff; color: #2563eb; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 400px; }
+        th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; background: #f8fafc; }
+        td { padding: 14px 16px; font-size: 14px; border-top: 1px solid #e2e8f0; color: #1e293b; }
+        tr:hover td { background: #f8fafc; }
+        .delete-btn { background: #fef2f2; color: #ef4444; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: Arial, sans-serif; }
+        .delete-btn:hover { background: #fee2e2; }
+        .view-btn { background: #eff6ff; color: #2563eb; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: Arial, sans-serif; }
+        .view-btn:hover { background: #dbeafe; }
+        .actions-cell { display: flex; gap: 6px; }
+        .empty { text-align: center; padding: 40px; color: #64748b; font-size: 14px; }
+        .msg { padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; display: none; }
+        .msg.success { background: #f0fdf4; color: #166534; }
+        .msg.error { background: #fef2f2; color: #dc2626; }
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .badge-active { background: #f0fdf4; color: #166534; }
+        .badge-transferred { background: #fefce8; color: #854d0e; }
+        .badge-inactive { background: #fef2f2; color: #dc2626; }
+        .badge-pending { background: #fefce8; color: #854d0e; }
+        details { margin-bottom: 12px; }
+        details summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #2563eb; padding: 8px 0; user-select: none; }
+        details summary:hover { color: #1d4ed8; }
+        details[open] summary { margin-bottom: 12px; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: white; border-radius: 12px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 24px; position: relative; }
+        .modal-close { position: absolute; top: 16px; right: 16px; background: #f1f5f9; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; font-family: Arial, sans-serif; }
+        .modal-close:hover { background: #e2e8f0; }
+        .modal-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 16px; }
+        .profile-table { width: 100%; font-size: 14px; border-collapse: collapse; }
+        .profile-table td { padding: 10px 12px; border-top: 1px solid #f1f5f9; }
+        .profile-table td:first-child { color: #64748b; width: 140px; font-size: 13px; }
+        .profile-table td:last-child { font-weight: 500; }
+        .profile-table tr:nth-child(even) td { background: #f8fafc; }
+        .modal-actions { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .modal-actions button { flex: 1; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; font-family: Arial, sans-serif; min-width: 100px; }
+        .btn-active { background: #f0fdf4; color: #166534; border: 1.5px solid #bbf7d0; }
+        .btn-transfer { background: #fefce8; color: #854d0e; border: 1.5px solid #fde68a; }
+        .btn-deactivate { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
+        .btn-portal { background: #eff6ff; color: #2563eb; border: 1.5px solid #bfdbfe; }
+        .section-divider { margin: 24px 0 16px; font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+        .student-photo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+        .photo-placeholder { width: 60px; height: 60px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #94a3b8; }
+        @media (max-width: 480px) {
+            .topbar h1 { font-size: 1rem; }
+            .main { padding: 16px; }
+            .stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .form-row { grid-template-columns: 1fr; }
+            .filter-row { flex-direction: column; }
+            .modal-actions { flex-direction: column; }
+            .school-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <h1>🎓 Elimu System</h1>
+        <div class="topbar-right">
+            <div class="school-badge" id="schoolBadge">Loading...</div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+        <button class="tab" onclick="showTab('students', this)">👨‍🎓 Students</button>
+        <button class="tab" onclick="showTab('population', this)">🏫 School Population</button>
+        <button class="tab" id="teacherTab" onclick="showTab('teachers', this)">👩‍🏫 Teachers</button>
+        <button class="tab" onclick="showTab('parents', this)">👨‍👩‍👧 Parents</button>
+        <button class="tab" onclick="showTab('classes', this)">📚 Classes & Subjects</button>
+        <button class="tab" onclick="showTab('fees', this)">💰 Fees</button>
+        <button class="tab" onclick="showTab('exams', this)">📝 Exams</button>
+        <button class="tab" onclick="showTab('reports', this)">📄 Reports</button>
+    </div>
+
+    <div class="main">
+
+       <!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+
+    <!-- STAT CARDS -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="icon">👨‍🎓</div>
+            <div class="number" id="studentCount">—</div>
+            <div class="label">Total Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon" id="teacherIcon">👩‍🏫</div>
+            <div class="number" id="teacherCount">—</div>
+            <div class="label" id="teacherLabel">Teachers</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">👨‍👩‍👧</div>
+            <div class="number" id="parentCount">—</div>
+            <div class="label">Parents</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">✅</div>
+            <div class="number" id="activeCount">—</div>
+            <div class="label">Active Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">💰</div>
+            <div class="number" id="dashFeesCollected">—</div>
+            <div class="label">Fees Collected</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">⚠️</div>
+            <div class="number" id="dashFeesBalance">—</div>
+            <div class="label">Fee Balance</div>
+        </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:24px;">
+
+        <!-- CLASS POPULATION CHART -->
+        <div class="table-card" style="padding:20px;">
+            <div style="font-weight:700;color:#1e293b;font-size:15px;margin-bottom:16px;">
+                👨‍🎓 Students by Class
+            </div>
+            <div id="classPopChart"></div>
+        </div>
+
+        <!-- GENDER BREAKDOWN -->
+        <div class="table-card" style="padding:20px;">
+            <div style="font-weight:700;color:#1e293b;font-size:15px;margin-bottom:16px;">
+                ⚧️ Gender Breakdown
+            </div>
+            <div id="genderChart"></div>
+        </div>
+
+        <!-- FEE COLLECTION CHART -->
+        <div class="table-card" style="padding:20px;">
+            <div style="font-weight:700;color:#1e293b;font-size:15px;margin-bottom:16px;">
+                💰 Fee Collection Status
+            </div>
+            <div id="feeChart"></div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+
+        <!-- RECENT EXAMS -->
+        <div class="table-card">
+            <div class="table-header">📝 Recent Exam Performance</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Exam</th><th>Class</th><th>Avg Score</th><th>Entries</th></tr>
+                    </thead>
+                    <tbody id="dashRecentExams">
+                        <tr><td colspan="4" class="empty">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RECENT PAYMENTS -->
+        <div class="table-card">
+            <div class="table-header">💳 Recent Payments</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Student</th><th>Amount</th><th>Method</th><th>Date</th></tr>
+                    </thead>
+                    <tbody id="dashRecentPayments">
+                        <tr><td colspan="4" class="empty">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div style="margin-top:24px;">
+        <div class="section-divider">⚡ Quick Actions</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button onclick="showTab('population', document.querySelector('.tab[onclick*=population]'))"
+                style="padding:12px 20px;background:#eff6ff;color:#2563eb;border:1.5px solid #bfdbfe;
+                border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;font-family:Arial,sans-serif;">
+                ➕ Add Student
+            </button>
+            <button onclick="showTab('teachers', document.querySelector('.tab[onclick*=teachers]'))"
+                style="padding:12px 20px;background:#f0fdf4;color:#166534;border:1.5px solid #bbf7d0;
+                border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;font-family:Arial,sans-serif;">
+                ➕ Add Teacher
+            </button>
+            <button onclick="showTab('fees', document.querySelector('.tab[onclick*=fees]'))"
+                style="padding:12px 20px;background:#fefce8;color:#854d0e;border:1.5px solid #fde68a;
+                border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;font-family:Arial,sans-serif;">
+                💳 Record Payment
+            </button>
+            <button onclick="showTab('exams', document.querySelector('.tab[onclick*=exams]'))"
+                style="padding:12px 20px;background:#fdf4ff;color:#7e22ce;border:1.5px solid #e9d5ff;
+                border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;font-family:Arial,sans-serif;">
+                📝 Enter Marks
+            </button>
+            <button onclick="showTab('reports', document.querySelector('.tab[onclick*=reports]'))"
+                style="padding:12px 20px;background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;
+                border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;font-family:Arial,sans-serif;">
+                📄 Generate Report
+            </button>
+        </div>
+    </div>
+
+</div>
+        <!-- FEES -->
+<div id="fees" class="section">
+
+    <!-- FEE STRUCTURE -->
+    <div class="section-divider">📋 Fee Structure</div>
+    <div class="add-form">
+        <h3>➕ Add Fee Item</h3>
+        <div id="feeStructureMsg" class="msg"></div>
+        <div class="form-row">
+            <select id="feeClass">
+                <option value="">-- Select Class --</option>
+            </select>
+            <input type="text" id="feeName" placeholder="Fee Name (e.g. Tuition Fee)" />
+            <input type="number" id="feeAmount" placeholder="Amount (KES)" min="0" />
+            <select id="feeTerm">
+    <option value="">-- Term/Semester (optional) --</option>
+</select>
+            <input type="text" id="feeYear" placeholder="Academic Year (e.g. 2026)" />
+        </div>
+        <button class="add-btn" onclick="addFeeStructure()">Add Fee Item</button>
+    </div>
+
+    <div class="filter-row" style="margin-bottom:16px;">
+        <select id="feeClassFilter" onchange="filterFeeStructures()"
+            style="padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;background:white;font-family:Arial,sans-serif;">
+            <option value="">All Classes</option>
+        </select>
+    </div>
+
+    <div class="table-card" style="margin-bottom:24px;">
+        <div class="table-header">
+            📋 Fee Structures
+            <span class="count-badge" id="feeStructureCount">0</span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Class</th><th>Fee Name</th><th>Amount</th><th>Term</th><th>Year</th><th>Action</th></tr>
+                </thead>
+                <tbody id="feeStructureTable">
+                    <tr><td colspan="6" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RECORD PAYMENT -->
+    <div class="section-divider">💳 Record Payment</div>
+    <div class="add-form">
+        <h3>➕ Record Student Payment</h3>
+        <div id="paymentMsg" class="msg"></div>
+        <div class="form-row">
+            <select id="paymentStudent" onchange="loadStudentBalance()">
+                <option value="">-- Select Student --</option>
+            </select>
+            <select id="paymentFeeItem">
+                <option value="">-- Select Fee Item (optional) --</option>
+            </select>
+            <input type="number" id="paymentAmount" placeholder="Amount Paid (KES)" min="0" />
+            <select id="paymentMethod">
+                <option value="cash">Cash</option>
+                <option value="mpesa">MPESA</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="cheque">Cheque</option>
+            </select>
+            <select id="paymentTerm">
+    <option value="">-- Term/Semester (optional) --</option>
+</select>
+            <input type="text" id="paymentYear" placeholder="Academic Year (e.g. 2026)" />
+            <input type="text" id="paymentNotes" placeholder="Notes (optional)" />
+        </div>
+
+        <!-- Student Balance Preview -->
+        <div id="balancePreview" style="display:none;background:#f8fafc;padding:14px;border-radius:10px;margin-bottom:12px;">
+            <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                <div><span style="font-size:12px;color:#64748b;">TOTAL FEES</span><br>
+                    <strong id="previewTotalFees" style="font-size:1.2rem;color:#1e293b;">—</strong></div>
+                <div><span style="font-size:12px;color:#64748b;">TOTAL PAID</span><br>
+                    <strong id="previewTotalPaid" style="font-size:1.2rem;color:#166534;">—</strong></div>
+                <div><span style="font-size:12px;color:#64748b;">BALANCE</span><br>
+                    <strong id="previewBalance" style="font-size:1.2rem;color:#dc2626;">—</strong></div>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="recordPayment()">Record Payment</button>
+    </div>
+
+    <!-- PAYMENTS LIST -->
+    <div class="filter-row" style="margin-bottom:16px;">
+        <select id="paymentStudentFilter" onchange="filterPayments()"
+            style="padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;background:white;font-family:Arial,sans-serif;flex:1;">
+            <option value="">All Students</option>
+        </select>
+        <input type="text" class="search-bar" id="paymentSearch"
+            placeholder="🔍 Search by receipt no or student..." onkeyup="filterPayments()" style="flex:1;" />
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            💳 Payment Records
+            <span class="count-badge" id="paymentCount">0</span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Receipt No</th><th>Student</th><th>Class</th>
+                        <th>Fee Item</th><th>Amount</th><th>Method</th>
+                        <th>Term</th><th>Year</th><th>Date</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTable">
+                    <tr><td colspan="10" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<!-- EXAMS & GRADING -->
+<div id="exams" class="section">
+
+    <!-- GRADING SYSTEM -->
+    <div class="section-divider">⭐ Grading System</div>
+    <div class="add-form">
+    <h3>➕ Create Exam</h3>
+    <div id="examMsg" class="msg"></div>
+    <div class="form-row">
+        <input type="text" id="examName" placeholder="Exam Name (e.g. Mathematics)" />
+        <select id="examClass">
+            <option value="">-- Select Class --</option>
+        </select>
+        <select id="examTerm">
+            <option value="">-- Term/Semester --</option>
+        </select>
+        <select id="examType">
+            <option value="">-- Exam Type --</option>
+        </select>
+        <input type="text" id="examYear" placeholder="Academic Year (e.g. 2026)" />
+        <input type="date" id="examDate" />
+        <input type="number" id="examTotalMarks" placeholder="Total Marks" value="100" />
+    </div>
+    <p style="font-size:12px;color:#64748b;margin-bottom:12px;" id="examTypeHint"></p>
+    <button class="add-btn" onclick="addExam()">Create Exam</button>
+</div>
+        <button class="add-btn" onclick="addGrade()">Add Grade Band</button>
+    </div>
+
+    <div class="table-card" style="margin-bottom:24px;">
+        <div class="table-header">⭐ Grading Scale</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Min</th><th>Max</th><th>Grade</th><th>Remarks</th><th>Points</th><th>Action</th></tr>
+                </thead>
+                <tbody id="gradingTable">
+                    <tr><td colspan="6" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CREATE EXAM -->
+    <div class="section-divider">📝 Exams</div>
+    <div class="add-form">
+        <h3>➕ Create Exam</h3>
+        <div id="examMsg" class="msg"></div>
+        <div class="form-row">
+            <input type="text" id="examName" placeholder="Exam Name (e.g. End Term 1 2026)" />
+            <select id="examClass">
+                <option value="">-- Select Class --</option>
+            </select>
+            <select id="examTerm">
+    <option value="">-- Term/Semester --</option>
+</select>
+<select id="examType">
+    <option value="">-- Exam Type --</option>
+</select>
+            <input type="text" id="examYear" placeholder="Academic Year (e.g. 2026)" />
+            <input type="date" id="examDate" />
+            <input type="number" id="examTotalMarks" placeholder="Total Marks (default 100)" value="100" />
+        </div>
+        <button class="add-btn" onclick="addExam()">Create Exam</button>
+    </div>
+
+    <div class="table-card" style="margin-bottom:24px;">
+        <div class="table-header">
+            📝 Exams List
+            <span class="count-badge" id="examCount">0</span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Exam Name</th><th>Class</th><th>Term</th><th>Year</th><th>Date</th><th>Total Marks</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="examTable">
+                    <tr><td colspan="7" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MARKS ENTRY -->
+    <div class="section-divider">✏️ Enter Marks</div>
+    <div class="add-form">
+        <h3>Enter Student Marks</h3>
+        <div id="marksMsg" class="msg"></div>
+        <div class="form-row">
+            <select id="marksExam" onchange="loadExamStudents()">
+                <option value="">-- Select Exam --</option>
+            </select>
+            <select id="marksStudent" onchange="loadStudentSubjects()">
+                <option value="">-- Select Student --</option>
+            </select>
+            <select id="marksSubject">
+                <option value="">-- Select Subject --</option>
+            </select>
+            <input type="number" id="marksScore" placeholder="Score" min="0" />
+<span id="marksMaxHint" style="font-size:12px;color:#64748b;align-self:center;"></span>
+        </div>
+        <button class="add-btn" onclick="saveMarks()">Save Marks</button>
+    </div>
+
+    <!-- RESULTS VIEW -->
+    <div class="section-divider">📊 Exam Results & Rankings</div>
+    <div class="add-form" style="margin-bottom:16px;">
+        <div class="form-row">
+            <select id="resultsExam" onchange="loadExamResults()">
+                <option value="">-- Select Exam to View Results --</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="examResultsSection" style="display:none;">
+
+        <!-- Subject Analysis -->
+        <div class="table-card" style="margin-bottom:20px;">
+            <div class="table-header">📈 Subject Performance Analysis</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Subject</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Students</th></tr>
+                    </thead>
+                    <tbody id="subjectAnalysisTable">
+                        <tr><td colspan="5" class="empty">Select an exam to view analysis.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Student Rankings -->
+        <div class="table-card">
+            <div class="table-header">
+                🏆 Student Rankings
+                <button class="view-btn" onclick="printClassResults()">🖨️ Print Results</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Rank</th><th>Student</th><th>Adm No.</th><th>Total</th><th>Average</th><th>Subjects</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="rankingTable">
+                        <tr><td colspan="7" class="empty">Select an exam to view rankings.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section">
+
+    <!-- REPORT CARDS -->
+    <div class="section-divider">📋 Student Report Card</div>
+    <div class="add-form">
+        <h3>Generate Individual Report Card</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">
+            Select a student to generate and print their full academic report card including marks, grades and fee status.
+        </p>
+        <div class="form-row">
+            <select id="reportStudent">
+                <option value="">-- Select Student --</option>
+            </select>
+        </div>
+        <button class="add-btn" onclick="generateReportCard()">📄 Generate Report Card</button>
+    </div>
+
+    <!-- CLASS LIST -->
+    <div class="section-divider">👥 Class Student List</div>
+    <div class="add-form">
+        <h3>Generate Class List</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">
+            Print a full list of all active students in a class including parent contacts.
+        </p>
+        <div class="form-row">
+            <select id="reportClass">
+                <option value="">-- All Classes --</option>
+            </select>
+        </div>
+        <button class="add-btn" onclick="generateClassList()">📄 Generate Class List</button>
+    </div>
+
+    <!-- EXAM SUMMARY -->
+    <div class="section-divider">📝 Exam Summary Report</div>
+    <div class="add-form">
+        <h3>Generate Exam Summary</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">
+            Print full exam results with rankings for an entire class.
+        </p>
+        <div class="form-row">
+            <select id="reportExam">
+                <option value="">-- Select Exam --</option>
+            </select>
+        </div>
+        <button class="add-btn" onclick="generateExamSummary()">📄 Generate Exam Summary</button>
+    </div>
+
+    <!-- FEE REPORT -->
+    <div class="section-divider">💰 Fee Collection Report</div>
+    <div class="add-form">
+        <h3>Generate Fee Report</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">
+            View and print fee payment status for all students showing balances and arrears.
+        </p>
+        <div class="form-row">
+            <select id="reportFeeClass">
+                <option value="">-- All Classes --</option>
+            </select>
+        </div>
+        <button class="add-btn" onclick="generateFeeReport()">📄 Generate Fee Report</button>
+    </div>
+
+    <!-- PREVIEW AREA -->
+    <div id="reportPreview" style="display:none;">
+        <div class="table-card">
+            <div class="table-header">
+                📄 Report Preview
+                <button class="view-btn" onclick="printReport()">🖨️ Print</button>
+            </div>
+            <div id="reportPreviewContent" style="padding:20px;"></div>
+        </div>
+    </div>
+
+</div>
+
+        <!-- STUDENTS BY CLASS -->
+        <div id="students" class="section">
+            <div id="classTabs" class="class-tabs"></div>
+            <div id="classSections"></div>
+        </div>
+
+        <!-- SCHOOL POPULATION -->
+        <div id="population" class="section">
+            <div class="add-form">
+                <h3>➕ Add New Student</h3>
+                <div id="studentMsg" class="msg"></div>
+                <div class="form-row">
+                    <input type="text" id="studentName" placeholder="Full Name *" />
+                    <input type="text" id="studentAdmission" placeholder="Admission Number *" />
+                    <select id="studentGrade">
+    <option value="">-- Select Class --</option>
+</select>
+
+<select id="studentProgramme" style="display:none;">
+    <option value="">-- Select Programme --</option>
+</select>
+                    <input type="text" id="studentYearOfStudy" id="studentYearOfStudy" placeholder="Year of Study (higher levels)" style="display:none;" />
+                    <input type="text" id="studentContact" placeholder="Parent Contact" />
+                    <select id="studentGender">
+                        <option value="">-- Gender --</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <details>
+                    <summary>+ Add Parent / Guardian Details</summary>
+                    <div class="form-row">
+                        <input type="text" id="parentLinkName" placeholder="Parent Full Name" />
+                        <select id="parentRelationship">
+                            <option value="guardian">Guardian</option>
+                            <option value="mother">Mother</option>
+                            <option value="father">Father</option>
+                        </select>
+                        <input type="text" id="parentLinkPhone" placeholder="Parent Phone" />
+                        <input type="email" id="parentLinkEmail" placeholder="Parent Email (optional)" />
+                    </div>
+                </details>
+                <button class="add-btn" onclick="addStudent()">Add Student</button>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="search-bar" id="studentSearch"
+                    placeholder="🔍 Search by name or admission no..." onkeyup="searchStudents()" />
+                <select id="statusFilter" onchange="searchStudents()">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="transferred">Transferred</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    🏫 School Population
+                    <span class="count-badge" id="populationBadge">0 students</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Photo</th><th>Adm No.</th><th>Full Name</th>
+                                <th>Class</th><th>Gender</th><th>Status</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable">
+                            <tr><td colspan="7" class="empty">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEACHERS / LECTURERS -->
+        <div id="teachers" class="section">
+            <div class="add-form">
+                <h3 id="addTeacherTitle">➕ Add New Teacher</h3>
+                <div id="teacherMsg" class="msg"></div>
+                <div class="form-row">
+                    <input type="text" id="teacherName" placeholder="Full Name" />
+                    <input type="email" id="teacherEmail" placeholder="Email" />
+                    <input type="text" id="teacherSubject" placeholder="Subject / Specialization" />
+                    <input type="text" id="teacherPhone" placeholder="Phone" />
+                </div>
+                <button class="add-btn" onclick="addTeacher()">Add</button>
+            </div>
+            <div class="table-card">
+                <div class="table-header" id="teacherTableTitle">👩‍🏫 Teachers List</div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Full Name</th><th>Email</th><th>Subject</th><th>Phone</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="teacherTable">
+                            <tr><td colspan="5" class="empty">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARENTS -->
+        <div id="parents" class="section">
+            <div class="add-form">
+                <h3>➕ Add New Parent</h3>
+                <div id="parentMsg" class="msg"></div>
+                <div class="form-row">
+                    <input type="text" id="parentName" placeholder="Full Name" />
+                    <input type="email" id="parentEmail" placeholder="Email" />
+                    <input type="text" id="parentPhone" placeholder="Phone" />
+                </div>
+                <button class="add-btn" onclick="addParent()">Add Parent</button>
+            </div>
+            <div class="table-card">
+                <div class="table-header">👨‍👩‍👧 Parents List</div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Full Name</th><th>Email</th><th>Phone</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="parentTable">
+                            <tr><td colspan="4" class="empty">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLASSES & SUBJECTS -->
+        <div id="classes" class="section">
+<div id="programmeSection" style="display:none;">
+    <div class="section-divider">🎓 Programmes</div>
+
+    <div class="add-form">
+        <h3>➕ Add Programme</h3>
+        <div id="programmeMsg" class="msg"></div>
+
+        <div class="form-row">
+            <input type="text" id="programmeName" placeholder="Programme Name" />
+            <input type="text" id="programmeDuration" placeholder="Duration e.g 4 Years" />
+            <input type="text" id="programmeDepartment" placeholder="Department / Faculty" />
+        </div>
+
+        <button class="add-btn" onclick="addProgramme()">Add Programme</button>
+    </div>
+
+    <div class="table-card" style="margin-bottom:24px;">
+        <div class="table-header">🎓 Programmes Offered</div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Programme</th>
+                        <th>Duration</th>
+                        <th>Department</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="programmeTable">
+                    <tr><td colspan="4" class="empty">No programmes added.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+            <!-- STREAMS — available for all levels -->
+             <div id="streamsSection">
+            <div class="section-divider">🔀 Streams (Optional)</div>
+            <div class="add-form">
+                <h3>Add Stream to a Class</h3>
+                <p style="font-size:13px;color:#64748b;margin-bottom:12px;">
+                    Streams are optional. Use them if your institution divides classes
+                    (e.g. Grade 7 North, Form 1A, Year 1 Morning).
+                </p>
+                <div id="streamMsg" class="msg"></div>
+                <div class="form-row">
+                    <select id="streamClass"><option value="">-- Select Class --</option></select>
+                    <input type="text" id="streamName" placeholder="Stream Name (e.g. North, A, Morning)" />
+                </div>
+                <button class="add-btn" onclick="addStream()">Add Stream</button>
+            </div>
+            <div class="table-card" style="margin-bottom:24px;">
+                <div class="table-header">🔀 Streams</div></div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Class</th><th>Stream</th><th>Full Name</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="streamTable">
+                            <tr><td colspan="4" class="empty">No streams added yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUBJECTS / UNITS -->
+            <div class="section-divider" id="subjectSectionTitle">📖 Subjects</div>
+            <div class="add-form">
+                <h3 id="addSubjectTitle">➕ Add Subject to a Class</h3>
+                <div id="subjectMsg" class="msg"></div>
+                <div class="form-row">
+                    <select id="subjectClass">
+    <option value="">-- Select Class --</option>
+</select>
+
+<select id="subjectProgramme" style="display:none;">
+    <option value="">-- Select Programme --</option>
+</select>
+
+<select id="unitYear" style="display:none;">
+    <option value="">-- Year of Study --</option>
+    <option>Year 1</option>
+    <option>Year 2</option>
+    <option>Year 3</option>
+    <option>Year 4</option>
+    <option>Year 5</option>
+    <option>Year 6</option>
+</select>
+                    <input type="text" id="subjectName" placeholder="Subject / Unit Name" />
+                    <select id="subjectTeacher"><option value="">-- Assign Teacher (optional) --</option></select>
+                </div>
+                <div class="form-row" id="higherLevelFields" style="display:none;">
+                    <input type="text" id="unitCode" placeholder="Unit Code e.g. MAT101 *" />
+                    <select id="unitSemester">
+                        <option value="">-- Semester (optional) --</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Trimester 1">Trimester 1</option>
+                        <option value="Trimester 2">Trimester 2</option>
+                        <option value="Trimester 3">Trimester 3</option>
+                        <option value="Full Year">Full Year</option>
+                    </select>
+                </div>
+                <button class="add-btn" onclick="addSubject()">Add</button>
+            </div>
+
+            <div class="filter-row" style="margin-bottom:16px;">
+                <select id="subjectClassFilter" onchange="filterSubjects()"
+                    style="padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;background:white;font-family:Arial,sans-serif;">
+                    <option value="">All Classes</option>
+                </select>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <span id="subjectTableTitle">📖 Subjects</span>
+                    <span class="count-badge" id="subjectCount">0</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th id="subjectColTitle">Subject</th>
+                                <th id="codeColTitle" style="display:none;">Code</th>
+                                <th id="semesterColTitle" style="display:none;">Semester</th>
+                                <th id="teacherColTitle">Teacher</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectTable">
+                            <tr><td colspan="4" class="empty">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STUDENT PROFILE MODAL -->
+    <div id="studentModal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">✕ Close</button>
+            <div class="modal-title">👨‍🎓 Student Profile</div>
+            <div id="modalContent"></div>
+            <div class="modal-actions">
+                <button class="btn-active" onclick="setStatus('active')">✅ Active</button>
+                <button class="btn-transfer" onclick="setStatus('transferred')">🔄 Transfer</button>
+                <button class="btn-deactivate" onclick="setStatus('inactive')">❌ Deactivate</button>
+                <button class="btn-portal" onclick="showSetPassword()">🔑 Set Portal Password</button>
+            </div>
+            <div id="setPasswordSection" style="display:none;margin-top:16px;">
+                <div class="section-divider">Set Student Portal Password</div>
+                <div style="display:flex;gap:10px;margin-top:8px;">
+                    <input type="password" id="portalPassword" placeholder="Enter password for student"
+                        style="flex:1;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;" />
+                    <button onclick="savePortalPassword()"
+                        style="padding:10px 16px;background:#2563eb;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-family:Arial,sans-serif;">
+                        Save
+                    </button>
+                </div>
+                <p style="font-size:12px;color:#64748b;margin-top:6px;">
+                    Student logs in at <strong>student-portal.html</strong> using their admission number + this password.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        // Auto check token validity
+async function checkToken() {
+    try {
+        const res = await fetch('http://localhost:5000/api/school', {
+            headers: { 'x-auth-token': token }
+        });
+        if (res.status === 401) {
+            alert('Your session has expired. Please log in again.');
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    } catch (err) {
+        console.error('Token check failed:', err);
+    }
+}
+checkToken();
+        if (!token) { window.location.href = 'login.html'; }
+
+        let allStudents = [];
+        let currentStudentId = null;
+        let educationLevel = localStorage.getItem('educationLevel') || 'primary';
+        let schoolName = localStorage.getItem('schoolName') || 'School';
+        let allSubjects = [];
+        let allStreams = [];
+        let allTeachersList = [];
+
+        const levelClasses = {
+    primary: ['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'],
+    junior_secondary: ['Grade 7','Grade 8','Grade 9'],
+    senior_secondary: ['Grade 10','Grade 11','Grade 12','Form 1','Form 2','Form 3','Form 4'],
+    university: ['Year 1','Year 2','Year 3','Year 4','Year 5','Year 6'],
+    tvet: ['Module 1','Module 2','Module 3','Module 4','Certificate I','Certificate II','Diploma I','Diploma II'],
+    college: ['Certificate 1','Certificate 2','Diploma 1','Diploma 2','Diploma 3']
+};
+
+let allProgrammes = [];
+        const levelNames = {
+            primary: 'Primary School', junior_secondary: 'Junior Secondary',
+            senior_secondary: 'Senior Secondary', university: 'University',
+            tvet: 'TVET / Vocational', college: 'College'
+        };
+
+        const higherLevels = ['university', 'tvet', 'college'];
+        const isHigher = higherLevels.includes(educationLevel);
+
+        function init() {
+            document.getElementById('schoolBadge').innerHTML =
+                `${levelNames[educationLevel] || ''} | <span>${schoolName}</span>`;
+
+            const gradeSelect = document.getElementById('studentGrade');
+            gradeSelect.innerHTML = '<option value="">-- Select Class --</option>';
+            (levelClasses[educationLevel] || []).forEach(cls => {
+                gradeSelect.innerHTML += `<option value="${cls}">${cls}</option>`;
+            });
+
+            if (isHigher) {
+                document.getElementById('teacherTab').textContent = '🎓 Lecturers';
+                document.getElementById('addTeacherTitle').textContent = '➕ Add New Lecturer';
+                document.getElementById('teacherTableTitle').textContent = '🎓 Lecturers List';
+                document.getElementById('teacherIcon').textContent = '🎓';
+                document.getElementById('teacherLabel').textContent = 'Lecturers';
+                document.getElementById('subjectSectionTitle').textContent = '📖 Units';
+                document.getElementById('addSubjectTitle').textContent = '➕ Add Unit';
+                document.getElementById('subjectTableTitle').textContent = '📖 Units';
+                document.getElementById('subjectColTitle').textContent = 'Unit Name';
+                document.getElementById('teacherColTitle').textContent = 'Lecturer';
+                document.getElementById('higherLevelFields').style.display = 'grid';
+                document.getElementById('codeColTitle').style.display = '';
+                document.getElementById('semesterColTitle').style.display = '';
+                document.getElementById('studentYearOfStudy').style.display = '';
+                document.getElementById('studentGrade').style.display = 'none';
+                document.getElementById('studentProgramme').style.display = '';
+            }
+
+            buildClassTabs();
+            populateClassDropdowns();
+
+            // show streams only for primary, junior secondary and senior secondary
+const streamSection = document.getElementById('streamsSection');
+
+if (['primary', 'junior_secondary', 'senior_secondary'].includes(educationLevel)) {
+    streamSection.style.display = 'block';
+} else {
+    streamSection.style.display = 'none';
+}
+        }
+        function validateForm(fields) {
+    for (const { id, label } of fields) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (!el.value || !el.value.trim()) {
+            return { valid: false, message: `Please enter ${label}.` };
+        }
+    }
+    return { valid: true };
+}
+
+        function buildClassTabs() {
+            const classes = levelClasses[educationLevel] || [];
+            const tabsDiv = document.getElementById('classTabs');
+            const sectionsDiv = document.getElementById('classSections');
+            tabsDiv.innerHTML = '';
+            sectionsDiv.innerHTML = '';
+            classes.forEach((cls, index) => {
+                const clsId = cls.replace(/\s+/g, '_');
+                tabsDiv.innerHTML += `
+                    <button class="class-tab ${index === 0 ? 'active' : ''}"
+                        onclick="showClassTab('${clsId}', this)">${cls}</button>`;
+                sectionsDiv.innerHTML += `
+                    <div id="class_${clsId}" class="class-section ${index === 0 ? 'active' : ''}">
+                        <div class="add-form">
+                            <h3>➕ Add Student to ${cls}</h3>
+                            <div id="classMsg_${clsId}" class="msg"></div>
+                            <div class="form-row">
+                                <input type="text" id="className_${clsId}" placeholder="Full Name *" />
+                                <input type="text" id="classAdm_${clsId}" placeholder="Admission Number *" />
+                                <input type="text" id="classContact_${clsId}" placeholder="Parent Contact" />
+                                <select id="classGender_${clsId}">
+                                    <option value="">-- Gender --</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <button class="add-btn" onclick="addClassStudent('${cls}', '${clsId}')">Add Student</button>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-header">
+                                👨‍🎓 ${cls} Students
+                                <span class="count-badge" id="classCount_${clsId}">0 students</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr><th>Photo</th><th>Adm No.</th><th>Full Name</th><th>Gender</th><th>Status</th><th>Actions</th></tr>
+                                    </thead>
+                                    <tbody id="classTable_${clsId}">
+                                        <tr><td colspan="6" class="empty">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function showClassTab(clsId, el) {
+            document.querySelectorAll('.class-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.class-section').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById(`class_${clsId}`).classList.add('active');
+        }
+
+        function populateClassDropdowns() {
+            const classes = levelClasses[educationLevel] || [];
+            ['streamClass', 'subjectClass', 'subjectClassFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const first = id === 'subjectClassFilter' ? '<option value="">All Classes</option>' : '<option value="">-- Select Class --</option>';
+                el.innerHTML = first;
+                classes.forEach(cls => { el.innerHTML += `<option value="${cls}">${cls}</option>`; });
+            });
+        }
+
+        function showTab(tab, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            el.classList.add('active');
+        }
+
+        async function loadAll() {
+            await loadStudents();
+            await loadTeachers();
+            await loadParents();
+            await loadStreams();
+            await loadSubjects();
+            await populateTeacherDropdown();
+        }
+
+        function photoCell(photo, name) {
+            if (photo) return `<td><img src="${photo}" class="student-photo" alt="${name}" /></td>`;
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+            return `<td><div class="photo-placeholder">${initials}</div></td>`;
+        }
+
+        async function loadStudents() {
+            try {
+                const res = await fetch('http://localhost:5000/api/students', { headers: { 'x-auth-token': token } });
+                allStudents = await res.json();
+                const total = allStudents.length;
+                const active = allStudents.filter(s => s.status === 'active' || !s.status).length;
+                document.getElementById('studentCount').textContent = total;
+                document.getElementById('activeCount').textContent = active;
+                document.getElementById('populationBadge').textContent = `${total} students`;
+                renderStudents(allStudents);
+                renderClassStudents();
+            } catch (err) {
+                document.getElementById('studentTable').innerHTML = '<tr><td colspan="7" class="empty">Error loading students.</td></tr>';
+            }
+        }
+
+        function renderStudents(list) {
+            const tbody = document.getElementById('studentTable');
+            if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="empty">No students found.</td></tr>'; return; }
+            tbody.innerHTML = list.map(s => {
+                const statusClass = s.status === 'transferred' ? 'badge-transferred' : s.status === 'inactive' ? 'badge-inactive' : 'badge-active';
+                const statusLabel = s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : 'Active';
+                const genderLabel = s.gender ? s.gender.charAt(0).toUpperCase() + s.gender.slice(1) : '—';
+                return `<tr>
+                    ${photoCell(s.passport_photo, s.full_name)}
+                    <td><span style="font-family:monospace;font-size:12px;color:#64748b;">${s.admission_number || '—'}</span></td>
+                    <td><strong>${s.full_name}</strong></td>
+                    <td>${s.grade_level || '—'}</td>
+                    <td>${genderLabel}</td>
+                    <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+                    <td class="actions-cell">
+                        <button class="view-btn" onclick="viewStudent(${s.id})">View</button>
+                        <button class="delete-btn" onclick="deleteStudent(${s.id})">Delete</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderClassStudents() {
+            const classes = levelClasses[educationLevel] || [];
+            classes.forEach(cls => {
+                const clsId = cls.replace(/\s+/g, '_');
+                const classStudents = allStudents.filter(s => s.grade_level === cls);
+                const tbody = document.getElementById(`classTable_${clsId}`);
+                const countBadge = document.getElementById(`classCount_${clsId}`);
+                if (!tbody) return;
+                countBadge.textContent = `${classStudents.length} students`;
+                if (classStudents.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="empty">No students in ${cls} yet.</td></tr>`; return; }
+                tbody.innerHTML = classStudents.map(s => {
+                    const statusClass = s.status === 'transferred' ? 'badge-transferred' : s.status === 'inactive' ? 'badge-inactive' : 'badge-active';
+                    const statusLabel = s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : 'Active';
+                    const genderLabel = s.gender ? s.gender.charAt(0).toUpperCase() + s.gender.slice(1) : '—';
+                    return `<tr>
+                        ${photoCell(s.passport_photo, s.full_name)}
+                        <td><span style="font-family:monospace;font-size:12px;color:#64748b;">${s.admission_number || '—'}</span></td>
+                        <td><strong>${s.full_name}</strong></td>
+                        <td>${genderLabel}</td>
+                        <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+                        <td class="actions-cell">
+                            <button class="view-btn" onclick="viewStudent(${s.id})">View</button>
+                            <button class="delete-btn" onclick="deleteStudent(${s.id})">Delete</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            });
+        }
+
+        function searchStudents() {
+            const q = document.getElementById('studentSearch').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const filtered = allStudents.filter(s => {
+                const matchSearch = s.full_name.toLowerCase().includes(q) || (s.admission_number || '').toLowerCase().includes(q);
+                const matchStatus = status ? s.status === status : true;
+                return matchSearch && matchStatus;
+            });
+            renderStudents(filtered);
+        }
+
+        async function addStudent() {
+            const fullName = document.getElementById('studentName').value.trim();
+           const gradeLevel = isHigher
+          ? document.getElementById('studentProgramme').value
+          : document.getElementById('studentGrade').value;
+            const parentContact = document.getElementById('studentContact').value.trim();
+            const admissionNumber = document.getElementById('studentAdmission').value.trim();
+            const gender = document.getElementById('studentGender').value;
+            const yearOfStudy = isHigher ? document.getElementById('studentYearOfStudy').value.trim() : null;
+
+            if (!fullName) { showMsg('studentMsg', 'Please enter student name.', 'error'); return; }
+            if (!gradeLevel) { showMsg('studentMsg', 'Please select a class.', 'error'); return; }
+            if (!admissionNumber) { showMsg('studentMsg', 'Please enter admission number.', 'error'); return; }
+
+            const parentLinkName = document.getElementById('parentLinkName').value.trim();
+            const parent = parentLinkName ? {
+                full_name: parentLinkName,
+                relationship: document.getElementById('parentRelationship').value,
+                phone: document.getElementById('parentLinkPhone').value.trim(),
+                email: document.getElementById('parentLinkEmail').value.trim()
+            } : null;
+
+            try {
+                const res = await fetch('http://localhost:5000/api/students', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ fullName, gradeLevel, parentContact, admissionNumber, gender, parent, yearOfStudy })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('studentMsg', `✅ Student added! Adm No: ${data.admission_number}`, 'success');
+                    ['studentName','studentContact','studentAdmission','studentYearOfStudy','parentLinkName','parentLinkPhone','parentLinkEmail'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                        // Check duplicate admission number on frontend before hitting server
+const duplicate = allStudents.find(s => s.admission_number === admissionNumber);
+if (duplicate) {
+    showMsg('studentMsg', `❌ Admission number ${admissionNumber} already exists for ${duplicate.full_name}.`, 'error');
+    return;
+}
+                    });
+                    document.getElementById('studentGrade').value = '';
+                    document.getElementById('studentGender').value = '';
+                    document.getElementById('parentRelationship').value = 'guardian';
+                    loadStudents();
+                } else {
+                    showMsg('studentMsg', data.error || 'Failed to add student.', 'error');
+                }
+            } catch (err) {
+                showMsg('studentMsg', 'Error adding student.', 'error');
+            }
+        }
+
+        async function addClassStudent(className, clsId) {
+            const fullName = document.getElementById(`className_${clsId}`).value.trim();
+            const admissionNumber = document.getElementById(`classAdm_${clsId}`).value.trim();
+            const parentContact = document.getElementById(`classContact_${clsId}`).value.trim();
+            const gender = document.getElementById(`classGender_${clsId}`).value;
+            if (!fullName) { showMsg(`classMsg_${clsId}`, 'Please enter student name.', 'error'); return; }
+            if (!admissionNumber) { showMsg(`classMsg_${clsId}`, 'Please enter admission number.', 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/students', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ fullName, gradeLevel: className, parentContact, admissionNumber, gender, parent: null })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg(`classMsg_${clsId}`, `✅ Student added to ${className}!`, 'success');
+                    document.getElementById(`className_${clsId}`).value = '';
+                    document.getElementById(`classAdm_${clsId}`).value = '';
+                    document.getElementById(`classContact_${clsId}`).value = '';
+                    document.getElementById(`classGender_${clsId}`).value = '';
+                    loadStudents();
+                } else {
+                    showMsg(`classMsg_${clsId}`, data.error || 'Failed.', 'error');
+                }
+            } catch (err) {
+                showMsg(`classMsg_${clsId}`, 'Error adding student.', 'error');
+            }
+        }
+
+        async function viewStudent(id) {
+            currentStudentId = id;
+            document.getElementById('setPasswordSection').style.display = 'none';
+            try {
+                const res = await fetch(`http://localhost:5000/api/students/${id}`, { headers: { 'x-auth-token': token } });
+                const s = await res.json();
+                const enrolled = new Date(s.created_at).toLocaleDateString('en-KE');
+                const portalStatus = s.password_hash
+                    ? '<span class="badge badge-active">✅ Enabled</span>'
+                    : '<span class="badge badge-inactive">❌ Not set</span>';
+                const photoHtml = s.passport_photo
+                    ? `<img src="${s.passport_photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #e2e8f0;margin-bottom:12px;" />`
+                    : `<div style="width:80px;height:80px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#94a3b8;margin-bottom:12px;">${s.full_name.charAt(0)}</div>`;
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="text-align:center;margin-bottom:12px;">${photoHtml}</div>
+                    <table class="profile-table">
+                        <tr><td>Admission No</td><td style="font-family:monospace;font-weight:700;">${s.admission_number || '—'}</td></tr>
+                        <tr><td>Full Name</td><td><strong>${s.full_name}</strong></td></tr>
+                        <tr><td>Class / Form</td><td>${s.grade_level || '—'}</td></tr>
+                        ${isHigher ? `<tr><td>Year of Study</td><td>${s.year_of_study || '—'}</td></tr>` : ''}
+                        <tr><td>Gender</td><td>${s.gender ? s.gender.charAt(0).toUpperCase()+s.gender.slice(1) : '—'}</td></tr>
+                        <tr><td>Status</td><td><span class="badge badge-${s.status||'active'}">${s.status||'active'}</span></td></tr>
+                        <tr><td>Parent</td><td>${s.parent_name || s.parent_contact || '—'}</td></tr>
+                        <tr><td>Relationship</td><td>${s.relationship || '—'}</td></tr>
+                        <tr><td>Parent Phone</td><td>${s.parent_phone || '—'}</td></tr>
+                        <tr><td>Parent Email</td><td>${s.parent_email || '—'}</td></tr>
+                        <tr><td>Portal Access</td><td>${portalStatus}</td></tr>
+                        <tr><td>Enrolled</td><td>${enrolled}</td></tr>
+                    </table>`;
+                document.getElementById('studentModal').classList.add('open');
+            } catch (err) { alert('Error loading student profile.'); }
+        }
+
+        function showSetPassword() {
+            const s = document.getElementById('setPasswordSection');
+            s.style.display = s.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function savePortalPassword() {
+            const password = document.getElementById('portalPassword').value.trim();
+            if (!password) { alert('Please enter a password.'); return; }
+            if (password.length < 6) { alert('Password must be at least 6 characters.'); return; }
+            try {
+                const res = await fetch(`http://localhost:5000/api/students/${currentStudentId}/set-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert('✅ Portal password set successfully!');
+                    document.getElementById('portalPassword').value = '';
+                    document.getElementById('setPasswordSection').style.display = 'none';
+                    viewStudent(currentStudentId);
+                } else { alert(data.error || 'Failed to set password.'); }
+            } catch (err) { alert('Error setting password.'); }
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').classList.remove('open');
+            currentStudentId = null;
+        }
+
+        document.getElementById('studentModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        async function setStatus(status) {
+            if (!currentStudentId) return;
+            try {
+                await fetch(`http://localhost:5000/api/students/${currentStudentId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ status })
+                });
+                closeModal();
+                loadStudents();
+            } catch (err) { alert('Error updating student status.'); }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Are you sure you want to delete this student?')) return;
+            try {
+                const res = await fetch(`http://localhost:5000/api/students/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+                if (res.ok) { loadStudents(); }
+                else { alert('Error deleting student.'); }
+            } catch (err) { alert('Error deleting student.'); }
+            if (!confirm('Are you sure? This cannot be undone.')) return;
+        }
+
+        async function loadTeachers() {
+            try {
+                const res = await fetch('http://localhost:5000/api/teachers', { headers: { 'x-auth-token': token } });
+                const teachers = await res.json();
+                document.getElementById('teacherCount').textContent = teachers.length;
+                const tbody = document.getElementById('teacherTable');
+                if (teachers.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty">No ${isHigher ? 'lecturers' : 'teachers'} found.</td></tr>`; return; }
+                tbody.innerHTML = teachers.map(t => `
+                    <tr>
+                        <td>${t.full_name}</td><td>${t.email || '—'}</td>
+                        <td>${t.subject || '—'}</td><td>${t.phone || '—'}</td>
+                        <td><button class="delete-btn" onclick="deleteTeacher(${t.id})">Delete</button></td>
+                    </tr>`).join('');
+            } catch (err) {
+                document.getElementById('teacherTable').innerHTML = '<tr><td colspan="5" class="empty">Error loading.</td></tr>';
+            }
+        }
+       function emptyRow(colspan, message = 'No records found.') {
+    return `<tr><td colspan="${colspan}" class="empty">📭 ${message}</td></tr>`;
+}
+        async function addTeacher() {
+            const fullName = document.getElementById('teacherName').value.trim();
+            const email = document.getElementById('teacherEmail').value.trim();
+            const subject = document.getElementById('teacherSubject').value.trim();
+            const phone = document.getElementById('teacherPhone').value.trim();
+            if (!fullName) { showMsg('teacherMsg', `Please enter ${isHigher ? 'lecturer' : 'teacher'} name.`, 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/teachers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ fullName, email, subject, phone })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('teacherMsg', `${isHigher ? 'Lecturer' : 'Teacher'} added successfully!`, 'success');
+                    ['teacherName','teacherEmail','teacherSubject','teacherPhone'].forEach(id => { document.getElementById(id).value = ''; });
+                    loadTeachers();
+                    await populateTeacherDropdown();
+                } else { showMsg('teacherMsg', data.error || 'Failed.', 'error'); }
+            } catch (err) { showMsg('teacherMsg', 'Error adding.', 'error'); }
+        }
+
+        async function deleteTeacher(id) {
+            if (!confirm(`Delete this ${isHigher ? 'lecturer' : 'teacher'}?`)) return;
+            try {
+                const res = await fetch(`http://localhost:5000/api/teachers/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+                if (res.ok) { loadTeachers(); }
+                else { alert('Error deleting.'); }
+            } catch (err) { alert('Error deleting.'); }
+            if (!confirm('Are you sure? This cannot be undone.')) return;
+        }
+
+        async function loadParents() {
+            try {
+                const res = await fetch('http://localhost:5000/api/parents', { headers: { 'x-auth-token': token } });
+                const parents = await res.json();
+                document.getElementById('parentCount').textContent = parents.length;
+                const tbody = document.getElementById('parentTable');
+                if (parents.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No parents found.</td></tr>'; return; }
+                tbody.innerHTML = parents.map(p => `
+                    <tr>
+                        <td>${p.full_name}</td><td>${p.email || '—'}</td>
+                        <td>${p.phone || '—'}</td>
+                        <td><button class="delete-btn" onclick="deleteParent(${p.id})">Delete</button></td>
+                    </tr>`).join('');
+            } catch (err) {
+                document.getElementById('parentTable').innerHTML = '<tr><td colspan="4" class="empty">Error loading parents.</td></tr>';
+            }
+        }
+
+        async function addParent() {
+            const fullName = document.getElementById('parentName').value.trim();
+            const email = document.getElementById('parentEmail').value.trim();
+            const phone = document.getElementById('parentPhone').value.trim();
+            if (!fullName) { showMsg('parentMsg', 'Please enter parent name.', 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/parents', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ fullName, email, phone })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('parentMsg', 'Parent added successfully!', 'success');
+                    ['parentName','parentEmail','parentPhone'].forEach(id => { document.getElementById(id).value = ''; });
+                    loadParents();
+                } else { showMsg('parentMsg', data.error, 'error'); }
+            } catch (err) { showMsg('parentMsg', 'Error adding parent.', 'error'); }
+        }
+
+        async function deleteParent(id) {
+            if (!confirm('Are you sure you want to delete this parent?')) return;
+            try {
+                const res = await fetch(`http://localhost:5000/api/parents/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+                if (res.ok) { loadParents(); }
+                else { alert('Error deleting parent.'); }
+            } catch (err) { alert('Error deleting parent.'); }
+            if (!confirm('Are you sure? This cannot be undone.')) return;
+        }
+
+        async function loadStreams() {
+            try {
+                const res = await fetch('http://localhost:5000/api/streams', { headers: { 'x-auth-token': token } });
+                allStreams = await res.json();
+                renderStreams();
+            } catch (err) {
+                if (document.getElementById('streamTable')) document.getElementById('streamTable').innerHTML = '<tr><td colspan="4" class="empty">Error loading streams.</td></tr>';
+            }
+        }
+
+        function renderStreams() {
+            const tbody = document.getElementById('streamTable');
+            if (!tbody) return;
+            if (allStreams.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No streams added yet.</td></tr>'; return; }
+            tbody.innerHTML = allStreams.map(s => `
+                <tr>
+                    <td>${s.class_name}</td><td>${s.stream_name}</td>
+                    <td><strong>${s.class_name} ${s.stream_name}</strong></td>
+                    <td><button class="delete-btn" onclick="deleteStream(${s.id})">Delete</button></td>
+                </tr>`).join('');
+        }
+
+        async function addStream() {
+            const className = document.getElementById('streamClass').value;
+            const streamName = document.getElementById('streamName').value.trim();
+            if (!className) { showMsg('streamMsg', 'Please select a class.', 'error'); return; }
+            if (!streamName) { showMsg('streamMsg', 'Please enter a stream name.', 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/streams', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ className, streamName })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('streamMsg', `✅ Stream ${className} ${streamName} added!`, 'success');
+                    document.getElementById('streamName').value = '';
+                    document.getElementById('streamClass').value = '';
+                    loadStreams();
+                } else { showMsg('streamMsg', data.error || 'Failed.', 'error'); }
+            } catch (err) { showMsg('streamMsg', 'Error adding stream.', 'error'); }
+        }
+
+        async function deleteStream(id) {
+            if (!confirm('Delete this stream?')) return;
+            try {
+                const res = await fetch(`http://localhost:5000/api/streams/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+                if (res.ok) { loadStreams(); }
+                else { alert('Error deleting stream.'); }
+            } catch (err) { alert('Error deleting stream.'); }
+            if (!confirm('Are you sure? This cannot be undone.')) return;
+        }
+
+        async function loadSubjects() {
+            try {
+                const res = await fetch('http://localhost:5000/api/subjects', { headers: { 'x-auth-token': token } });
+                allSubjects = await res.json();
+                document.getElementById('subjectCount').textContent = `${allSubjects.length}`;
+                renderSubjects(allSubjects);
+            } catch (err) {
+                document.getElementById('subjectTable').innerHTML = '<tr><td colspan="4" class="empty">Error loading subjects.</td></tr>';
+            }
+        }
+
+        function renderSubjects(list) {
+            const tbody = document.getElementById('subjectTable');
+            if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No subjects added yet.</td></tr>'; return; }
+            tbody.innerHTML = list.map(s => `
+                <tr>
+                    <td>${s.class_name}</td>
+                    <td><strong>${s.subject_name}</strong></td>
+                    ${isHigher ? `<td><span style="font-family:monospace;font-size:12px;">${s.unit_code || '—'}</span></td><td>${s.semester || '—'}</td>` : ''}
+                    <td>${s.teacher_name || '—'}</td>
+                    <td><button class="delete-btn" onclick="deleteSubject(${s.id})">Delete</button></td>
+                </tr>`).join('');
+        }
+
+        function filterSubjects() {
+            const cls = document.getElementById('subjectClassFilter').value;
+            renderSubjects(cls ? allSubjects.filter(s => s.class_name === cls) : allSubjects);
+        }
+
+        async function addSubject() {
+            const className = document.getElementById('subjectClass').value;
+            const subjectName = document.getElementById('subjectName').value.trim();
+            const teacherId = document.getElementById('subjectTeacher').value;
+            const unitCode = isHigher ? document.getElementById('unitCode').value.trim() : null;
+            const semester = isHigher ? document.getElementById('unitSemester').value : null;
+            if (!className) { showMsg('subjectMsg', 'Please select a class.', 'error'); return; }
+            if (!subjectName) { showMsg('subjectMsg', `Please enter a ${isHigher ? 'unit' : 'subject'} name.`, 'error'); return; }
+            try {
+                const res = await fetch('http://localhost:5000/api/subjects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                    body: JSON.stringify({ className, subjectName, teacherId: teacherId || null, unitCode, semester })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('subjectMsg', `✅ ${subjectName} added to ${className}!`, 'success');
+                    ['subjectName','subjectClass','subjectTeacher'].forEach(id => { document.getElementById(id).value = ''; });
+                    if (isHigher) { document.getElementById('unitCode').value = ''; document.getElementById('unitSemester').value = ''; }
+                    loadSubjects();
+                } else { showMsg('subjectMsg', data.error || 'Failed.', 'error'); }
+            } catch (err) { showMsg('subjectMsg', 'Error adding.', 'error'); }
+        }
+
+        async function deleteSubject(id) {
+            if (!confirm('Delete this subject/unit?')) return;
+            try {
+                const res = await fetch(`http://localhost:5000/api/subjects/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+                if (res.ok) { loadSubjects(); }
+                else { alert('Error deleting.'); }
+            } catch (err) { alert('Error deleting.'); }
+            if (!confirm('Are you sure? This cannot be undone.')) return;
+        }
+
+        async function populateTeacherDropdown() {
+            try {
+                const res = await fetch('http://localhost:5000/api/teachers', { headers: { 'x-auth-token': token } });
+                allTeachersList = await res.json();
+                const select = document.getElementById('subjectTeacher');
+                const label = isHigher ? 'Lecturer' : 'Teacher';
+                select.innerHTML = `<option value="">-- Assign ${label} (optional) --</option>`;
+                allTeachersList.forEach(t => {
+                    select.innerHTML += `<option value="${t.id}">${t.full_name} (${t.subject || 'General'})</option>`;
+                });
+            } catch (err) { console.error('Error loading teacher dropdown.'); }
+        }
+
+        function showMsg(id, text, type) {
+            const msg = document.getElementById(id);
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = 'msg ' + type;
+            msg.style.display = 'block';
+            setTimeout(() => { msg.style.display = 'none'; }, 4000);
+        }
+
+// Prevent double clicks on all add buttons
+document.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.disabled = true;
+        setTimeout(() => { this.disabled = false; }, 2000);
+    });
+});
+
+        function logout() {
+    if (!confirm('Are you sure you want to logout?')) return;
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = 'login.html';
+}
+
+function renderProgrammes() {
+    const tbody = document.getElementById('programmeTable');
+
+    if (allProgrammes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">No programmes added.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = allProgrammes.map(p => `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.duration}</td>
+            <td>${p.department}</td>
+            <td><button class="delete-btn">Delete</button></td>
+        </tr>
+    `).join('');
+}
+
+function addProgramme() {
+    const name = document.getElementById('programmeName').value.trim();
+    const duration = document.getElementById('programmeDuration').value.trim();
+    const department = document.getElementById('programmeDepartment').value.trim();
+
+    if (!name) return;
+
+    allProgrammes.push({ name, duration, department });
+
+    renderProgrammes();
+
+    document.getElementById('programmeName').value = '';
+    document.getElementById('programmeDuration').value = '';
+    document.getElementById('programmeDepartment').value = '';
+}
+
+// ── FEES ──
+let allFeeStructures = [];
+let allPayments = [];
+
+async function loadFees() {
+    await loadFeeStructures();
+    await loadPayments();
+    populatePaymentStudentDropdown();
+    populateFeeClassDropdown();
+}
+
+function populateFeeClassDropdown() {
+    const classes = levelClasses[educationLevel] || [];
+    ['feeClass', 'feeClassFilter', 'paymentStudentFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || id === 'paymentStudentFilter') return;
+        const first = id === 'feeClassFilter' ? '<option value="">All Classes</option>' : '<option value="">-- Select Class --</option>';
+        el.innerHTML = first;
+        classes.forEach(cls => { el.innerHTML += `<option value="${cls}">${cls}</option>`; });
+    });
+}
+
+async function loadFeeStructures() {
+    try {
+        const res = await fetch('http://localhost:5000/api/fee-structures', { headers: { 'x-auth-token': token } });
+        allFeeStructures = await res.json();
+        document.getElementById('feeStructureCount').textContent = allFeeStructures.length;
+        renderFeeStructures(allFeeStructures);
+    } catch (err) {
+        document.getElementById('feeStructureTable').innerHTML = '<tr><td colspan="6" class="empty">Error loading fee structures.</td></tr>';
+    }
+}
+
+function renderFeeStructures(list) {
+    const tbody = document.getElementById('feeStructureTable');
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No fee structures added yet.</td></tr>'; return; }
+    tbody.innerHTML = list.map(f => `
+        <tr>
+            <td>${f.class_name}</td>
+            <td><strong>${f.fee_name}</strong></td>
+            <td><strong>KES ${parseFloat(f.amount).toLocaleString()}</strong></td>
+            <td>${f.term || '—'}</td>
+            <td>${f.academic_year || '—'}</td>
+            <td><button class="delete-btn" onclick="deleteFeeStructure(${f.id})">Delete</button></td>
+        </tr>`).join('');
+}
+
+function filterFeeStructures() {
+    const cls = document.getElementById('feeClassFilter').value;
+    renderFeeStructures(cls ? allFeeStructures.filter(f => f.class_name === cls) : allFeeStructures);
+}
+
+async function addFeeStructure() {
+    const className = document.getElementById('feeClass').value;
+    const feeName = document.getElementById('feeName').value.trim();
+    const amount = document.getElementById('feeAmount').value;
+    const term = document.getElementById('feeTerm').value;
+    const academicYear = document.getElementById('feeYear').value.trim();
+
+    if (!className) { showMsg('feeStructureMsg', 'Please select a class.', 'error'); return; }
+    if (!feeName) { showMsg('feeStructureMsg', 'Please enter fee name.', 'error'); return; }
+    if (!amount) { showMsg('feeStructureMsg', 'Please enter amount.', 'error'); return; }
+
+    try {
+        const res = await fetch('http://localhost:5000/api/fee-structures', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+            body: JSON.stringify({ className, feeName, amount: parseFloat(amount), term, academicYear })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showMsg('feeStructureMsg', `✅ ${feeName} added for ${className}!`, 'success');
+            ['feeName','feeAmount','feeYear'].forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('feeClass').value = '';
+            document.getElementById('feeTerm').value = '';
+            loadFeeStructures();
+        } else { showMsg('feeStructureMsg', data.error || 'Failed.', 'error'); }
+    } catch (err) { showMsg('feeStructureMsg', 'Error adding fee structure.', 'error'); }
+}
+
+async function deleteFeeStructure(id) {
+    if (!confirm('Delete this fee item?')) return;
+    try {
+        const res = await fetch(`http://localhost:5000/api/fee-structures/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+        if (res.ok) { loadFeeStructures(); }
+        else { alert('Error deleting fee structure.'); }
+    } catch (err) { alert('Error deleting.'); }
+    if (!confirm('Are you sure? This cannot be undone.')) return;
+}
+
+async function populatePaymentStudentDropdown() {
+    const select = document.getElementById('paymentStudent');
+    const filterSelect = document.getElementById('paymentStudentFilter');
+    select.innerHTML = '<option value="">-- Select Student --</option>';
+    filterSelect.innerHTML = '<option value="">All Students</option>';
+    allStudents.forEach(s => {
+        select.innerHTML += `<option value="${s.id}">${s.full_name} (${s.admission_number})</option>`;
+        filterSelect.innerHTML += `<option value="${s.id}">${s.full_name}</option>`;
+    });
+}
+
+async function loadStudentBalance() {
+    const studentId = document.getElementById('paymentStudent').value;
+    const feeItemSelect = document.getElementById('paymentFeeItem');
+    feeItemSelect.innerHTML = '<option value="">-- Select Fee Item (optional) --</option>';
+
+    if (!studentId) {
+        document.getElementById('balancePreview').style.display = 'none';
+        return;
+    }
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/fee-balance/${studentId}`, { headers: { 'x-auth-token': token } });
+        const data = await res.json();
+
+        document.getElementById('balancePreview').style.display = 'block';
+        document.getElementById('previewTotalFees').textContent = `KES ${data.totalFees.toLocaleString()}`;
+        document.getElementById('previewTotalPaid').textContent = `KES ${data.totalPaid.toLocaleString()}`;
+        document.getElementById('previewBalance').textContent = `KES ${data.balance.toLocaleString()}`;
+        document.getElementById('previewBalance').style.color = data.balance > 0 ? '#dc2626' : '#166534';
+
+        data.feeStructures.forEach(f => {
+            feeItemSelect.innerHTML += `<option value="${f.id}">${f.fee_name} — KES ${parseFloat(f.amount).toLocaleString()}</option>`;
+        });
+    } catch (err) {
+        document.getElementById('balancePreview').style.display = 'none';
+    }
+}
+
+async function recordPayment() {
+    const studentId = document.getElementById('paymentStudent').value;
+    const feeStructureId = document.getElementById('paymentFeeItem').value;
+    const amountPaid = document.getElementById('paymentAmount').value;
+    const paymentMethod = document.getElementById('paymentMethod').value;
+    const term = document.getElementById('paymentTerm').value;
+    const academicYear = document.getElementById('paymentYear').value.trim();
+    const notes = document.getElementById('paymentNotes').value.trim();
+
+    if (!studentId) { showMsg('paymentMsg', 'Please select a student.', 'error'); return; }
+    if (!amountPaid) { showMsg('paymentMsg', 'Please enter amount paid.', 'error'); return; }
+
+    try {
+        const res = await fetch('http://localhost:5000/api/fee-payments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+            body: JSON.stringify({ studentId, feeStructureId: feeStructureId || null, amountPaid: parseFloat(amountPaid), paymentMethod, term, academicYear, notes })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showMsg('paymentMsg', `✅ Payment recorded! Receipt: ${data.receipt_number}`, 'success');
+            ['paymentAmount','paymentYear','paymentNotes'].forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('paymentStudent').value = '';
+            document.getElementById('paymentFeeItem').value = '';
+            document.getElementById('paymentTerm').value = '';
+            document.getElementById('paymentMethod').value = 'cash';
+            document.getElementById('balancePreview').style.display = 'none';
+            loadPayments();
+        } else { showMsg('paymentMsg', data.error || 'Failed.', 'error'); }
+    } catch (err) { showMsg('paymentMsg', 'Error recording payment.', 'error'); }
+}
+
+async function loadPayments() {
+    try {
+        const res = await fetch('http://localhost:5000/api/fee-payments', { headers: { 'x-auth-token': token } });
+        allPayments = await res.json();
+        document.getElementById('paymentCount').textContent = allPayments.length;
+        renderPayments(allPayments);
+    } catch (err) {
+        document.getElementById('paymentTable').innerHTML = '<tr><td colspan="10" class="empty">Error loading payments.</td></tr>';
+    }
+}
+
+function renderPayments(list) {
+    const tbody = document.getElementById('paymentTable');
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="10" class="empty">No payments recorded yet.</td></tr>'; return; }
+    tbody.innerHTML = list.map(p => `
+        <tr>
+            <td><span style="font-family:monospace;font-size:12px;color:#2563eb;">${p.receipt_number}</span></td>
+            <td><strong>${p.student_name}</strong></td>
+            <td>${p.grade_level || '—'}</td>
+            <td>${p.fee_name || '—'}</td>
+            <td><strong>KES ${parseFloat(p.amount_paid).toLocaleString()}</strong></td>
+            <td>${p.payment_method || '—'}</td>
+            <td>${p.term || '—'}</td>
+            <td>${p.academic_year || '—'}</td>
+            <td>${new Date(p.created_at).toLocaleDateString('en-KE')}</td>
+            <td class="actions-cell">
+                <button class="view-btn" onclick="printReceipt(${p.id})">🖨️ Receipt</button>
+                <button class="delete-btn" onclick="deletePayment(${p.id})">Delete</button>
+            </td>
+        </tr>`).join('');
+}
+
+function filterPayments() {
+    const studentId = document.getElementById('paymentStudentFilter').value;
+    const q = document.getElementById('paymentSearch').value.toLowerCase();
+    const filtered = allPayments.filter(p => {
+        const matchStudent = studentId ? p.student_id == studentId : true;
+        const matchSearch = p.receipt_number.toLowerCase().includes(q) || p.student_name.toLowerCase().includes(q);
+        return matchStudent && matchSearch;
+    });
+    renderPayments(filtered);
+}
+
+async function deletePayment(id) {
+    if (!confirm('Delete this payment record?')) return;
+    try {
+        const res = await fetch(`http://localhost:5000/api/fee-payments/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+        if (res.ok) { loadPayments(); }
+        else { alert('Error deleting payment.'); }
+    } catch (err) { alert('Error deleting.'); }
+    if (!confirm('Are you sure? This cannot be undone.')) return;
+}
+
+function printReceipt(id) {
+    const payment = allPayments.find(p => p.id === id);
+    if (!payment) return;
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>Receipt ${payment.receipt_number}</title>
+    <style>
+        /* Fix mobile overflow */
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Fix form inputs on mobile */
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr !important;
+    }
+    .modal-box {
+        padding: 16px;
+    }
+    .stats {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+        /* CHARTS */
+.bar-wrap { margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: #64748b; margin-bottom: 3px; display: flex; justify-content: space-between; }
+.bar-track { background: #f1f5f9; border-radius: 20px; height: 10px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 20px; transition: width 0.6s ease; }
+.bar-blue { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+.bar-green { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.bar-red { background: linear-gradient(90deg, #dc2626, #f87171); }
+.bar-purple { background: linear-gradient(90deg, #7e22ce, #c084fc); }
+.bar-yellow { background: linear-gradient(90deg, #d97706, #fcd34d); }
+.donut-wrap { display: flex; flex-direction: column; gap: 10px; }
+.donut-item { display: flex; align-items: center; gap: 10px; }
+.donut-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.donut-text { font-size: 13px; color: #1e293b; flex: 1; }
+.donut-count { font-size: 13px; font-weight: 700; color: #1e293b; }
+        body { font-family: Arial, sans-serif; padding: 40px; max-width: 500px; margin: 0 auto; color: #1e293b; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #1e293b; padding-bottom: 16px; }
+        .header h1 { font-size: 1.5rem; }
+        .header h2 { font-size: 1rem; color: #64748b; margin-top: 4px; }
+        .receipt-no { text-align: center; background: #f0fdf4; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-family: monospace; font-size: 1.1rem; font-weight: 700; color: #166534; }
+        .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+        .row .label { color: #64748b; font-size: 14px; }
+        .row .value { font-weight: 600; font-size: 14px; }
+        .amount-row { background: #f8fafc; padding: 16px; border-radius: 8px; margin-top: 20px; display: flex; justify-content: space-between; }
+        .amount-row .label { font-size: 1rem; font-weight: 700; }
+        .amount-row .value { font-size: 1.3rem; font-weight: 800; color: #166534; }
+        .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #64748b; }
+        @media print { body { padding: 20px; } }
+    </style></head><body>
+    <div class="header">
+        <h1>🎓 ${schoolName}</h1>
+        <h2>Payment Receipt</h2>
+    </div>
+    <div class="receipt-no">${payment.receipt_number}</div>
+    <div class="row"><span class="label">Student Name</span><span class="value">${payment.student_name}</span></div>
+    <div class="row"><span class="label">Admission No</span><span class="value">${payment.admission_number}</span></div>
+    <div class="row"><span class="label">Class / Level</span><span class="value">${payment.grade_level || '—'}</span></div>
+    <div class="row"><span class="label">Fee Item</span><span class="value">${payment.fee_name || 'General Payment'}</span></div>
+    <div class="row"><span class="label">Payment Method</span><span class="value">${payment.payment_method}</span></div>
+    <div class="row"><span class="label">Term</span><span class="value">${payment.term || '—'}</span></div>
+    <div class="row"><span class="label">Academic Year</span><span class="value">${payment.academic_year || '—'}</span></div>
+    <div class="row"><span class="label">Date</span><span class="value">${new Date(payment.created_at).toLocaleDateString('en-KE')}</span></div>
+    ${payment.notes ? `<div class="row"><span class="label">Notes</span><span class="value">${payment.notes}</span></div>` : ''}
+    <div class="amount-row">
+        <span class="label">Amount Paid</span>
+        <span class="value">KES ${parseFloat(payment.amount_paid).toLocaleString()}</span>
+    </div>
+    <div class="footer">Generated by Elimu System | ${new Date().toLocaleDateString('en-KE')}<br>Thank you for your payment.</div>
+    </body></html>`;
+
+    const win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    win.print();
+}
+
+// ── EXAMS & GRADING ──
+let allExams = [];
+let allGrades = [];
+let currentExamResults = null;
+
+async function loadExamsModule() {
+    await loadGradingSystem();
+    await loadExams();
+    populateExamClassDropdown();
+}
+
+function populateExamClassDropdown() {
+    const classes = levelClasses[educationLevel] || [];
+    ['examClass'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '<option value="">-- Select Class --</option>';
+        classes.forEach(cls => { el.innerHTML += `<option value="${cls}">${cls}</option>`; });
+    });
+}
+
+// Grading System
+async function loadGradingSystem() {
+    try {
+        const res = await fetch('http://localhost:5000/api/grading-system', { headers: { 'x-auth-token': token } });
+        allGrades = await res.json();
+        renderGradingSystem();
+    } catch (err) {
+        document.getElementById('gradingTable').innerHTML = '<tr><td colspan="6" class="empty">Error loading grades.</td></tr>';
+    }
+}
+
+function renderGradingSystem() {
+    const tbody = document.getElementById('gradingTable');
+    if (allGrades.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No grading system set.</td></tr>'; return; }
+    tbody.innerHTML = allGrades.map(g => `
+        <tr>
+            <td>${g.min_score}</td>
+            <td>${g.max_score}</td>
+            <td><strong style="font-size:1.1rem;">${g.grade}</strong></td>
+            <td>${g.remarks || '—'}</td>
+            <td>${g.points || '—'}</td>
+            <td><button class="delete-btn" onclick="deleteGrade(${g.id})">Delete</button></td>
+        </tr>`).join('');
+}
+
+async function addGrade() {
+    const minScore = document.getElementById('gradeMin').value;
+    const maxScore = document.getElementById('gradeMax').value;
+    const grade = document.getElementById('gradeLetter').value.trim();
+    const remarks = document.getElementById('gradeRemarks').value.trim();
+    const points = document.getElementById('gradePoints').value;
+
+    if (!minScore || !maxScore || !grade) { showMsg('gradingMsg', 'Please fill min, max and grade.', 'error'); return; }
+    try {
+        const res = await fetch('http://localhost:5000/api/grading-system', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+            body: JSON.stringify({ minScore: parseFloat(minScore), maxScore: parseFloat(maxScore), grade, remarks, points: points ? parseFloat(points) : null })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showMsg('gradingMsg', `✅ Grade ${grade} added!`, 'success');
+            ['gradeMin','gradeMax','gradeLetter','gradeRemarks','gradePoints'].forEach(id => { document.getElementById(id).value = ''; });
+            loadGradingSystem();
+        } else { showMsg('gradingMsg', data.error || 'Failed.', 'error'); }
+    } catch (err) { showMsg('gradingMsg', 'Error adding grade.', 'error'); }
+}
+
+async function deleteGrade(id) {
+    if (!confirm('Delete this grade band?')) return;
+    try {
+        const res = await fetch(`http://localhost:5000/api/grading-system/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+        if (res.ok) { loadGradingSystem(); }
+        else { alert('Error deleting grade.'); }
+    } catch (err) { alert('Error deleting.'); }
+    if (!confirm('Are you sure? This cannot be undone.')) return;
+}
+
+// Exams
+async function loadExams() {
+    try {
+        const res = await fetch('http://localhost:5000/api/exams', { headers: { 'x-auth-token': token } });
+        allExams = await res.json();
+        document.getElementById('examCount').textContent = allExams.length;
+        renderExams();
+        populateExamDropdowns();
+    } catch (err) {
+        document.getElementById('examTable').innerHTML = '<tr><td colspan="7" class="empty">Error loading exams.</td></tr>';
+    }
+}
+
+function renderExams() {
+    const tbody = document.getElementById('examTable');
+    if (allExams.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="empty">No exams created yet.</td></tr>'; return; }
+    tbody.innerHTML = allExams.map(e => `
+        <tr>
+            <td><strong>${e.exam_name}</strong></td>
+            <td>${e.class_name}</td>
+            <td>${e.term || '—'}</td>
+            <td>${e.academic_year || '—'}</td>
+            <td>${e.exam_date ? new Date(e.exam_date).toLocaleDateString('en-KE') : '—'}</td>
+            <td>${e.total_marks}</td>
+            <td class="actions-cell">
+                <button class="view-btn" onclick="selectExamForMarks(${e.id})">✏️ Enter Marks</button>
+                <button class="delete-btn" onclick="deleteExam(${e.id})">Delete</button>
+            </td>
+        </tr>`).join('');
+}
+
+function populateExamDropdowns() {
+    ['marksExam', 'resultsExam'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const first = id === 'marksExam' ? '<option value="">-- Select Exam --</option>' : '<option value="">-- Select Exam to View Results --</option>';
+        el.innerHTML = first;
+        allExams.forEach(e => {
+            el.innerHTML += `<option value="${e.id}">${e.exam_name} — ${e.class_name} (${e.term || ''} ${e.academic_year || ''})</option>`;
+        });
+    });
+}
+
+async function addExam() {
+    const examName = document.getElementById('examName').value.trim();
+    const className = document.getElementById('examClass').value;
+    const term = document.getElementById('examTerm').value;
+    const examType = document.getElementById('examType').value;
+    const academicYear = document.getElementById('examYear').value.trim();
+    const examDate = document.getElementById('examDate').value;
+    const totalMarks = document.getElementById('examTotalMarks').value || 100;
+
+    if (!examName) { showMsg('examMsg', 'Please enter exam name.', 'error'); return; }
+    if (!className) { showMsg('examMsg', 'Please select a class.', 'error'); return; }
+    if (!examType) { showMsg('examMsg', 'Please select exam type.', 'error'); return; }
+
+    // Auto build full exam name if not specific enough
+    const fullExamName = examName.toLowerCase().includes(examType.toLowerCase())
+        ? examName
+        : `${examName} — ${examType}`;
+
+    try {
+        const res = await fetch('http://localhost:5000/api/exams', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+            body: JSON.stringify({
+                examName: fullExamName,
+                className,
+                term,
+                academicYear,
+                examDate: examDate || null,
+                totalMarks: parseFloat(totalMarks)
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showMsg('examMsg', `✅ Exam "${fullExamName}" created!`, 'success');
+            ['examName','examYear','examDate'].forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('examClass').value = '';
+            document.getElementById('examTerm').value = '';
+            document.getElementById('examType').value = '';
+            document.getElementById('examTotalMarks').value = '100';
+            loadExams();
+        } else { showMsg('examMsg', data.error || 'Failed.', 'error'); }
+    } catch (err) { showMsg('examMsg', 'Error creating exam.', 'error'); }
+}
+
+async function deleteExam(id) {
+    if (!confirm('Delete this exam and all its marks?')) return;
+    try {
+        const res = await fetch(`http://localhost:5000/api/exams/${id}`, { method: 'DELETE', headers: { 'x-auth-token': token } });
+        if (res.ok) { loadExams(); }
+        else { alert('Error deleting exam.'); }
+    } catch (err) { alert('Error deleting.'); }
+    if (!confirm('Are you sure? This cannot be undone.')) return;
+}
+
+function selectExamForMarks(examId) {
+    document.getElementById('marksExam').value = examId;
+    loadExamStudents();
+    showTab('exams', document.querySelector('.tab[onclick*="exams"]'));
+    document.querySelector('.section-divider + .add-form + .table-card + .section-divider + .add-form');
+    document.getElementById('marksExam').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function loadExamStudents() {
+    const examId = document.getElementById('marksExam').value;
+    const studentSelect = document.getElementById('marksStudent');
+    studentSelect.innerHTML = '<option value="">-- Select Student --</option>';
+    document.getElementById('marksSubject').innerHTML = '<option value="">-- Select Subject --</option>';
+    if (!examId) return;
+
+    const exam = allExams.find(e => e.id == examId);
+    if (!exam) return;
+
+    const classStudents = allStudents.filter(s => s.grade_level === exam.class_name);
+    classStudents.forEach(s => {
+        studentSelect.innerHTML += `<option value="${s.id}">${s.full_name} (${s.admission_number})</option>`;
+    });
+    
+}
+// Show max marks hint based on exam type
+const exam = allExams.find(e => e.id == examId);
+if (exam) {
+    const hint = document.getElementById('marksMaxHint');
+    if (hint) {
+        const isCAT = exam.exam_name.toLowerCase().includes('cat');
+        const isHigherLevel = higherLevels.includes(educationLevel);
+        if (isHigherLevel && isCAT) {
+            hint.textContent = `Max: ${exam.total_marks} marks (CAT)`;
+            document.getElementById('marksScore').max = exam.total_marks;
+        } else {
+            hint.textContent = `Max: ${exam.total_marks} marks`;
+            document.getElementById('marksScore').max = exam.total_marks;
+        }
+    }
+}
+async function loadStudentSubjects() {
+    const examId = document.getElementById('marksExam').value;
+    const subjectSelect = document.getElementById('marksSubject');
+    subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+    if (!examId) return;
+
+    const exam = allExams.find(e => e.id == examId);
+    if (!exam) return;
+
+    const classSubjects = allSubjects.filter(s => s.class_name === exam.class_name);
+    if (classSubjects.length === 0) {
+        subjectSelect.innerHTML = '<option value="">No subjects found for this class</option>';
+        return;
+    }
+    classSubjects.forEach(s => {
+        subjectSelect.innerHTML += `<option value="${s.subject_name}">${s.subject_name}${s.unit_code ? ' (' + s.unit_code + ')' : ''}</option>`;
+    });
+}
+
+async function saveMarks() {
+    const examId = document.getElementById('marksExam').value;
+    const studentId = document.getElementById('marksStudent').value;
+    const subjectName = document.getElementById('marksSubject').value;
+    const marksObtained = document.getElementById('marksScore').value;
+
+    if (!examId) { showMsg('marksMsg', 'Please select an exam.', 'error'); return; }
+    if (!studentId) { showMsg('marksMsg', 'Please select a student.', 'error'); return; }
+    if (!subjectName) { showMsg('marksMsg', 'Please select a subject.', 'error'); return; }
+    if (!marksObtained) { showMsg('marksMsg', 'Please enter score.', 'error'); return; }
+
+    try {
+        const res = await fetch('http://localhost:5000/api/exam-marks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+            body: JSON.stringify({ examId, studentId, subjectName, marksObtained: parseFloat(marksObtained) })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showMsg('marksMsg', `✅ Marks saved! Grade: ${data.grade} — ${data.remarks}`, 'success');
+            document.getElementById('marksScore').value = '';
+            document.getElementById('marksSubject').value = '';
+        } else { showMsg('marksMsg', data.error || 'Failed.', 'error'); }
+    } catch (err) { showMsg('marksMsg', 'Error saving marks.', 'error'); }
+}
+
+async function loadExamResults() {
+    const examId = document.getElementById('resultsExam').value;
+    if (!examId) {
+        document.getElementById('examResultsSection').style.display = 'none';
+        return;
+    }
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/exam-results/${examId}`, { headers: { 'x-auth-token': token } });
+        currentExamResults = await res.json();
+        document.getElementById('examResultsSection').style.display = 'block';
+        renderSubjectAnalysis(currentExamResults.subjectAnalysis);
+        renderRankings(currentExamResults.students);
+    } catch (err) { alert('Error loading results.'); }
+}
+
+function renderSubjectAnalysis(analysis) {
+    const tbody = document.getElementById('subjectAnalysisTable');
+    if (analysis.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No marks entered yet.</td></tr>'; return; }
+    tbody.innerHTML = analysis.map(a => `
+        <tr>
+            <td><strong>${a.subject}</strong></td>
+            <td><span class="badge ${parseFloat(a.avg) >= 50 ? 'badge-active' : 'badge-inactive'}">${a.avg}%</span></td>
+            <td style="color:#166534;font-weight:700;">${a.highest}%</td>
+            <td style="color:#dc2626;font-weight:700;">${a.lowest}%</td>
+            <td>${a.count}</td>
+        </tr>`).join('');
+}
+
+function renderRankings(students) {
+    const tbody = document.getElementById('rankingTable');
+    if (students.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="empty">No marks entered yet.</td></tr>'; return; }
+    tbody.innerHTML = students.map(s => {
+        const medal = s.rank === 1 ? '🥇' : s.rank === 2 ? '🥈' : s.rank === 3 ? '🥉' : s.rank;
+        const avgClass = parseFloat(s.average) >= 50 ? 'badge-active' : 'badge-inactive';
+        return `<tr>
+            <td><strong>${medal}</strong></td>
+            <td><strong>${s.student_name}</strong></td>
+            <td style="font-family:monospace;font-size:12px;">${s.admission_number}</td>
+            <td>${s.total.toFixed(1)}</td>
+            <td><span class="badge ${avgClass}">${s.average}%</span></td>
+            <td>${s.count}</td>
+            <td><button class="view-btn" onclick="viewStudentReport(${s.student_id})">📄 Report</button></td>
+        </tr>`;
+    }).join('');
+}
+
+function viewStudentReport(studentId) {
+    if (!currentExamResults) return;
+    const student = currentExamResults.students.find(s => s.student_id === studentId);
+    if (!student) return;
+    const exam = currentExamResults.exam;
+    const schoolN = schoolName;
+    const now = new Date().toLocaleDateString('en-KE');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>Report Card - ${student.student_name}</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 24px; border-bottom: 2px solid #1e293b; padding-bottom: 16px; }
+        .header h1 { font-size: 1.5rem; }
+        .header h2 { font-size: 1rem; color: #64748b; }
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-size: 14px; }
+        .student-info span { color: #64748b; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #1e293b; color: white; padding: 10px 12px; text-align: left; }
+        td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        .summary { background: #f0fdf4; padding: 16px; border-radius: 8px; margin-top: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; text-align: center; }
+        .summary .s-label { font-size: 12px; color: #64748b; }
+        .summary .s-value { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+        .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; }
+        @media print { body { padding: 20px; } }
+    </style></head><body>
+    <div class="header">
+        <h1>🎓 ${schoolN}</h1>
+        <h2>Academic Report Card</h2>
+        <p style="font-size:13px;color:#64748b;">${exam.exam_name} | ${exam.term || ''} ${exam.academic_year || ''}</p>
+    </div>
+    <div class="student-info">
+        <div><span>Name: </span><strong>${student.student_name}</strong></div>
+        <div><span>Adm No: </span><strong>${student.admission_number}</strong></div>
+        <div><span>Class: </span><strong>${exam.class_name}</strong></div>
+        <div><span>Rank: </span><strong>${student.rank} / ${currentExamResults.students.length}</strong></div>
+    </div>
+    <table>
+        <thead><tr><th>Subject</th><th>Score</th><th>Grade</th><th>Remarks</th></tr></thead>
+        <tbody>
+            ${student.subjects.map(s => `
+                <tr>
+                    <td>${s.subject_name}</td>
+                    <td>${s.marks_obtained}%</td>
+                    <td><strong>${s.grade}</strong></td>
+                    <td>${s.remarks || '—'}</td>
+                </tr>`).join('')}
+        </tbody>
+    </table>
+    <div class="summary">
+        <div><div class="s-label">Total Score</div><div class="s-value">${student.total.toFixed(1)}</div></div>
+        <div><div class="s-label">Average</div><div class="s-value">${student.average}%</div></div>
+        <div><div class="s-label">Position</div><div class="s-value">${student.rank}</div></div>
+    </div>
+    <div class="footer">Generated by Elimu System | ${now}</div>
+    </body></html>`;
+
+    const win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    win.print();
+}
+
+function printClassResults() {
+    if (!currentExamResults) return;
+    const exam = currentExamResults.exam;
+    const schoolN = schoolName;
+    const now = new Date().toLocaleDateString('en-KE');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>Class Results - ${exam.exam_name}</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+        .header { text-align: center; margin-bottom: 24px; border-bottom: 2px solid #1e293b; padding-bottom: 16px; }
+        .header h1 { font-size: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #1e293b; color: white; padding: 8px 10px; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; }
+        @media print { body { padding: 10px; } }
+    </style></head><body>
+    <div class="header">
+        <h1>🎓 ${schoolN}</h1>
+        <h2>${exam.exam_name} — ${exam.class_name}</h2>
+        <p style="font-size:13px;color:#64748b;">${exam.term || ''} ${exam.academic_year || ''}</p>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Rank</th><th>Student</th><th>Adm No.</th><th>Total</th><th>Average</th><th>Subjects</th></tr>
+        </thead>
+        <tbody>
+            ${currentExamResults.students.map(s => `
+                <tr>
+                    <td>${s.rank}</td>
+                    <td><strong>${s.student_name}</strong></td>
+                    <td style="font-family:monospace;">${s.admission_number}</td>
+                    <td>${s.total.toFixed(1)}</td>
+                    <td>${s.average}%</td>
+                    <td>${s.count}</td>
+                </tr>`).join('')}
+        </tbody>
+    </table>
+    <div class="footer">Generated by Elimu System | ${now}</div>
+    </body></html>`;
+
+    const win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    win.print();
+}
+// ── REPORTS ──
+let currentReportHTML = '';
+
+function populateReportDropdowns() {
+    // Student dropdown
+    const studentSel = document.getElementById('reportStudent');
+    studentSel.innerHTML = '<option value="">-- Select Student --</option>';
+    allStudents.forEach(s => {
+        studentSel.innerHTML += `<option value="${s.id}">${s.full_name} (${s.admission_number} — ${s.grade_level})</option>`;
+    });
+
+    // Class dropdown
+    const classes = levelClasses[educationLevel] || [];
+    ['reportClass', 'reportFeeClass'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '<option value="">-- All Classes --</option>';
+        classes.forEach(cls => { el.innerHTML += `<option value="${cls}">${cls}</option>`; });
+    });
+
+    // Exam dropdown
+    const examSel = document.getElementById('reportExam');
+    examSel.innerHTML = '<option value="">-- Select Exam --</option>';
+    allExams.forEach(e => {
+        examSel.innerHTML += `<option value="${e.id}">${e.exam_name} — ${e.class_name} (${e.term || ''} ${e.academic_year || ''})</option>`;
+    });
+}
+function populateReportDropdowns() {
+    const isHigherLevel = higherLevels.includes(educationLevel);
+
+    // Student dropdown
+    const studentSel = document.getElementById('reportStudent');
+    studentSel.innerHTML = '<option value="">-- Select Student --</option>';
+    allStudents.forEach(s => {
+        studentSel.innerHTML += `<option value="${s.id}">${s.full_name} (${s.admission_number} — ${s.grade_level})</option>`;
+    });
+
+    // Class dropdowns
+    const classes = levelClasses[educationLevel] || [];
+    ['reportClass', 'reportFeeClass'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '<option value="">-- All Classes --</option>';
+        classes.forEach(cls => { el.innerHTML += `<option value="${cls}">${cls}</option>`; });
+    });
+
+    // Exam dropdown
+    const examSel = document.getElementById('reportExam');
+    examSel.innerHTML = '<option value="">-- Select Exam --</option>';
+    allExams.forEach(e => {
+        examSel.innerHTML += `<option value="${e.id}">${e.exam_name} — ${e.class_name} (${e.term || ''} ${e.academic_year || ''})</option>`;
+    });
+
+    // Show correct term label in reports
+    const termLabel = isHigherLevel ? 'Semester' : 'Term';
+    document.querySelectorAll('.term-label').forEach(el => {
+        el.textContent = termLabel;
+    });
+}
+
+async function generateReportCard() {
+    const studentId = document.getElementById('reportStudent').value;
+    if (!studentId) { alert('Please select a student.'); return; }
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/reports/student/${studentId}`, { headers: { 'x-auth-token': token } });
+        const data = await res.json();
+        const { student, marks, totalFees, totalPaid, school } = data;
+        const balance = totalFees - totalPaid;
+        const now = new Date().toLocaleDateString('en-KE');
+
+        // Group marks by exam
+        const examMap = {};
+        marks.forEach(m => {
+            const key = `${m.exam_name} — ${m.term || ''} ${m.academic_year || ''}`;
+            if (!examMap[key]) examMap[key] = [];
+            examMap[key].push(m);
+        });
+
+        const photoHtml = student.passport_photo
+            ? `<img src="${student.passport_photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #1e293b;" />`
+            : `<div style="width:80px;height:80px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#94a3b8;">${student.full_name.charAt(0)}</div>`;
+
+        const examSections = Object.entries(examMap).map(([examName, examMarks]) => {
+            const total = examMarks.reduce((s, m) => s + parseFloat(m.marks_obtained || 0), 0);
+            const avg = (total / examMarks.length).toFixed(1);
+            return `
+                <h3 style="margin:20px 0 10px;font-size:14px;color:#1e293b;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">${examName}</h3>
+                <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <thead><tr style="background:#1e293b;color:white;">
+                        <th style="padding:8px 10px;text-align:left;">Subject</th>
+                        <th style="padding:8px 10px;text-align:left;">Score</th>
+                        <th style="padding:8px 10px;text-align:left;">Grade</th>
+                        <th style="padding:8px 10px;text-align:left;">Remarks</th>
+                    </tr></thead>
+                    <tbody>
+                        ${examMarks.map((m, i) => `
+                            <tr style="${i%2===0?'background:#f8fafc;':''}">
+                                <td style="padding:8px 10px;">${m.subject_name}</td>
+                                <td style="padding:8px 10px;">${m.marks_obtained}%</td>
+                                <td style="padding:8px 10px;font-weight:700;">${m.grade}</td>
+                                <td style="padding:8px 10px;">${m.remarks || '—'}</td>
+                            </tr>`).join('')}
+                        <tr style="background:#f0fdf4;">
+                            <td style="padding:8px 10px;font-weight:700;">Average</td>
+                            <td style="padding:8px 10px;font-weight:700;">${avg}%</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tbody>
+                </table>`;
+        }).join('');
+
+        currentReportHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <title>Report Card — ${student.full_name}</title>
+        <style>
+            body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; max-width: 700px; margin: 0 auto; }
+            .header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px; }
+            .header h1 { font-size: 1.5rem; }
+            .header h2 { font-size: 1rem; color: #64748b; margin-top: 4px; }
+            .student-header { display: flex; align-items: center; gap: 20px; background: #f8fafc; padding: 16px; border-radius: 10px; margin-bottom: 20px; }
+            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; flex: 1; }
+            .info-grid span { color: #64748b; }
+            .fee-box { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 20px; }
+            .fee-card { background: #f8fafc; padding: 12px; border-radius: 8px; text-align: center; }
+            .fee-card .f-label { font-size: 11px; color: #64748b; text-transform: uppercase; }
+            .fee-card .f-value { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
+            .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+            @media print { body { padding: 15px; } }
+        </style></head><body>
+        <div class="header">
+            <h1>🎓 ${school.school_name}</h1>
+            <h2>Academic Report Card</h2>
+        </div>
+        <div class="student-header">
+            ${photoHtml}
+            <div class="info-grid">
+                <div><span>Name: </span><strong>${student.full_name}</strong></div>
+                <div><span>Adm No: </span><strong>${student.admission_number}</strong></div>
+                <div><span>Class: </span><strong>${student.grade_level || '—'}</strong></div>
+                <div><span>Gender: </span><strong>${student.gender || '—'}</strong></div>
+                <div><span>Parent: </span><strong>${student.parent_name || '—'}</strong></div>
+                <div><span>Parent Phone: </span><strong>${student.parent_phone || '—'}</strong></div>
+                <div><span>Status: </span><strong>${student.status || 'Active'}</strong></div>
+                <div><span>Generated: </span><strong>${now}</strong></div>
+            </div>
+        </div>
+        ${examSections.length > 0 ? examSections : '<p style="color:#64748b;text-align:center;padding:20px;">No exam results recorded yet.</p>'}
+        <div class="fee-box">
+            <div class="fee-card"><div class="f-label">Total Fees</div><div class="f-value">KES ${totalFees.toLocaleString()}</div></div>
+            <div class="fee-card"><div class="f-label">Paid</div><div class="f-value" style="color:#166534;">KES ${totalPaid.toLocaleString()}</div></div>
+            <div class="fee-card"><div class="f-label">Balance</div><div class="f-value" style="color:${balance > 0 ? '#dc2626' : '#166534'};">KES ${balance.toLocaleString()}</div></div>
+        </div>
+        <div class="footer">Generated by Elimu System | ${school.school_name} | ${now}</div>
+        </body></html>`;
+
+        showReportPreview(currentReportHTML, `Report Card — ${student.full_name}`);
+    } catch (err) { alert('Error generating report card.'); }
+}
+
+async function generateClassList() {
+    const className = document.getElementById('reportClass').value;
+    try {
+        const url = className
+            ? `http://localhost:5000/api/reports/class-list?class_name=${encodeURIComponent(className)}`
+            : 'http://localhost:5000/api/reports/class-list';
+        const res = await fetch(url, { headers: { 'x-auth-token': token } });
+        const students = await res.json();
+        const now = new Date().toLocaleDateString('en-KE');
+        const title = className ? `${className} Student List` : 'All Students List';
+
+        currentReportHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <title>${title}</title>
+        <style>
+            body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+            .header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px; }
+            .header h1 { font-size: 1.5rem; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th { background: #1e293b; color: white; padding: 10px 12px; text-align: left; }
+            td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+            tr:nth-child(even) td { background: #f8fafc; }
+            .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; }
+            @media print { body { padding: 15px; } }
+        </style></head><body>
+        <div class="header">
+            <h1>🎓 ${schoolName}</h1>
+            <h2>${title}</h2>
+            <p style="font-size:13px;color:#64748b;">Total: ${students.length} students | Generated: ${now}</p>
+        </div>
+        <table>
+            <thead>
+                <tr><th>#</th><th>Adm No.</th><th>Full Name</th><th>Class</th><th>Gender</th><th>Parent</th><th>Parent Phone</th></tr>
+            </thead>
+            <tbody>
+                ${students.map((s, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td style="font-family:monospace;">${s.admission_number}</td>
+                        <td><strong>${s.full_name}</strong></td>
+                        <td>${s.grade_level || '—'}</td>
+                        <td>${s.gender ? s.gender.charAt(0).toUpperCase() + s.gender.slice(1) : '—'}</td>
+                        <td>${s.parent_name || '—'}</td>
+                        <td>${s.parent_phone || '—'}</td>
+                    </tr>`).join('')}
+            </tbody>
+        </table>
+        <div class="footer">Generated by Elimu System | ${schoolName} | ${now}</div>
+        </body></html>`;
+
+        showReportPreview(currentReportHTML, title);
+    } catch (err) { alert('Error generating class list.'); }
+}
+
+async function generateExamSummary() {
+    const examId = document.getElementById('reportExam').value;
+    if (!examId) { alert('Please select an exam.'); return; }
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/reports/exam-summary/${examId}`, { headers: { 'x-auth-token': token } });
+        const { exam, students, school } = await res.json();
+        const now = new Date().toLocaleDateString('en-KE');
+
+        // Get all unique subjects
+        const allSubjectNames = [...new Set(students.flatMap(s => s.subjects.map(sub => sub.subject_name)))];
+
+        currentReportHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <title>Exam Summary — ${exam.exam_name}</title>
+        <style>
+            body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+            .header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px; }
+            .header h1 { font-size: 1.5rem; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th { background: #1e293b; color: white; padding: 8px 10px; text-align: left; }
+            td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+            td:first-child, td:nth-child(2), td:nth-child(3) { text-align: left; }
+            tr:nth-child(even) td { background: #f8fafc; }
+            .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; }
+            @media print { body { padding: 10px; font-size: 11px; } }
+        </style></head><body>
+        <div class="header">
+            <h1>🎓 ${school.school_name}</h1>
+            <h2>${exam.exam_name}</h2>
+            <p style="font-size:13px;color:#64748b;">${exam.class_name} | ${exam.term || ''} ${exam.academic_year || ''} | ${students.length} students</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th><th>Student</th><th>Adm No.</th>
+                    ${allSubjectNames.map(s => `<th>${s}</th>`).join('')}
+                    <th>Total</th><th>Avg</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${students.map(s => {
+                    const subjectScores = allSubjectNames.map(subName => {
+                        const mark = s.subjects.find(m => m.subject_name === subName);
+                        return mark ? `<td>${mark.marks_obtained}<br><small>${mark.grade}</small></td>` : '<td>—</td>';
+                    }).join('');
+                    return `<tr>
+                        <td><strong>${s.rank}</strong></td>
+                        <td>${s.student_name}</td>
+                        <td style="font-family:monospace;font-size:11px;">${s.admission_number}</td>
+                        ${subjectScores}
+                        <td><strong>${s.total.toFixed(1)}</strong></td>
+                        <td><strong>${s.average}%</strong></td>
+                    </tr>`;
+                }).join('')}
+            </tbody>
+        </table>
+        <div class="footer">Generated by Elimu System | ${school.school_name} | ${now}</div>
+        </body></html>`;
+
+        showReportPreview(currentReportHTML, `Exam Summary — ${exam.exam_name}`);
+    } catch (err) { alert('Error generating exam summary.'); }
+}
+
+async function generateFeeReport() {
+    const className = document.getElementById('reportFeeClass').value;
+    try {
+        const url = className
+            ? `http://localhost:5000/api/reports/fees?class_name=${encodeURIComponent(className)}`
+            : 'http://localhost:5000/api/reports/fees';
+        const res = await fetch(url, { headers: { 'x-auth-token': token } });
+        const students = await res.json();
+        const now = new Date().toLocaleDateString('en-KE');
+        const title = className ? `${className} Fee Report` : 'School Fee Report';
+
+        const totalFees = students.reduce((s, st) => s + st.total_fees, 0);
+        const totalPaid = students.reduce((s, st) => s + parseFloat(st.total_paid), 0);
+        const totalBalance = students.reduce((s, st) => s + st.balance, 0);
+
+        currentReportHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <title>${title}</title>
+        <style>
+            body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; }
+            .header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px; }
+            .header h1 { font-size: 1.5rem; }
+            .summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+            .sum-card { background: #f8fafc; padding: 14px; border-radius: 8px; text-align: center; }
+            .sum-card .label { font-size: 12px; color: #64748b; }
+            .sum-card .value { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th { background: #1e293b; color: white; padding: 10px 12px; text-align: left; }
+            td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+            tr:nth-child(even) td { background: #f8fafc; }
+            .balance-due { color: #dc2626; font-weight: 700; }
+            .balance-ok { color: #166534; font-weight: 700; }
+            .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #64748b; }
+            @media print { body { padding: 15px; } }
+        </style></head><body>
+        <div class="header">
+            <h1>🎓 ${schoolName}</h1>
+            <h2>${title}</h2>
+            <p style="font-size:13px;color:#64748b;">Generated: ${now} | ${students.length} students</p>
+        </div>
+        <div class="summary">
+            <div class="sum-card"><div class="label">Total Expected</div><div class="value">KES ${totalFees.toLocaleString()}</div></div>
+            <div class="sum-card"><div class="label">Total Collected</div><div class="value" style="color:#166534;">KES ${totalPaid.toLocaleString()}</div></div>
+            <div class="sum-card"><div class="label">Total Balance</div><div class="value" style="color:#dc2626;">KES ${totalBalance.toLocaleString()}</div></div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>#</th><th>Student</th><th>Adm No.</th><th>Class</th><th>Total Fees</th><th>Paid</th><th>Balance</th></tr>
+            </thead>
+            <tbody>
+                ${students.map((s, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${s.full_name}</strong></td>
+                        <td style="font-family:monospace;">${s.admission_number}</td>
+                        <td>${s.grade_level || '—'}</td>
+                        <td>KES ${parseFloat(s.total_fees).toLocaleString()}</td>
+                        <td>KES ${parseFloat(s.total_paid).toLocaleString()}</td>
+                        <td class="${s.balance > 0 ? 'balance-due' : 'balance-ok'}">
+                            KES ${parseFloat(s.balance).toLocaleString()}
+                        </td>
+                    </tr>`).join('')}
+            </tbody>
+        </table>
+        <div class="footer">Generated by Elimu System | ${schoolName} | ${now}</div>
+        </body></html>`;
+
+        showReportPreview(currentReportHTML, title);
+    } catch (err) { alert('Error generating fee report.'); }
+}
+
+function showReportPreview(html, title) {
+    const preview = document.getElementById('reportPreview');
+    const content = document.getElementById('reportPreviewContent');
+    preview.style.display = 'block';
+
+    // Show summary in preview
+    content.innerHTML = `
+        <div style="background:#f0fdf4;padding:16px;border-radius:8px;margin-bottom:16px;">
+            <p style="font-size:14px;color:#166534;font-weight:600;">✅ Report ready: ${title}</p>
+            <p style="font-size:13px;color:#64748b;margin-top:4px;">Click Print to open and print the full report.</p>
+        </div>
+        <button class="add-btn" onclick="printReport()" style="margin-right:10px;">🖨️ Print / Save as PDF</button>
+        <button onclick="downloadReport('${title}')"
+            style="padding:10px 20px;background:#f0fdf4;color:#166534;border:1.5px solid #bbf7d0;border-radius:8px;cursor:pointer;font-weight:600;font-family:Arial,sans-serif;">
+            ⬇️ Download HTML
+        </button>`;
+
+    preview.scrollIntoView({ behavior: 'smooth' });
+}
+
+function printReport() {
+    if (!currentReportHTML) return;
+    const win = window.open('', '_blank');
+    win.document.write(currentReportHTML);
+    win.document.close();
+    win.print();
+}
+
+function downloadReport(title) {
+    if (!currentReportHTML) return;
+    const blob = new Blob([currentReportHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title.replace(/\s+/g, '_')}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+        init();
+        function populateLevelDropdowns() {
+    const isHigherLevel = higherLevels.includes(educationLevel);
+
+    const termOptions = isHigherLevel
+        ? `<option value="">-- Semester (optional) --</option>
+           <option value="Semester 1">Semester 1</option>
+           <option value="Semester 2">Semester 2</option>
+           <option value="Trimester 1">Trimester 1</option>
+           <option value="Trimester 2">Trimester 2</option>
+           <option value="Trimester 3">Trimester 3</option>`
+        : `<option value="">-- Term (optional) --</option>
+           <option value="Term 1">Term 1</option>
+           <option value="Term 2">Term 2</option>
+           <option value="Term 3">Term 3</option>`;
+
+    const examTypeOptions = isHigherLevel
+        ? `<option value="">-- Exam Type --</option>
+           <option value="CAT 1">CAT 1</option>
+           <option value="CAT 2">CAT 2</option>
+           <option value="End of Semester">End of Semester</option>`
+        : `<option value="">-- Exam Type --</option>
+           <option value="CAT">CAT</option>
+           <option value="Joint Exam">Joint Exam</option>
+           <option value="Mid Term">Mid Term</option>
+           <option value="End Term">End Term</option>`;
+
+    // Populate term dropdowns
+    ['feeTerm', 'paymentTerm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = termOptions.replace('(optional)', '(optional)');
+    });
+
+    // Populate exam term dropdown
+    const examTermEl = document.getElementById('examTerm');
+    if (examTermEl) examTermEl.innerHTML = termOptions;
+
+    // Add exam type dropdown dynamically
+    const examTypeEl = document.getElementById('examType');
+    if (examTypeEl) examTypeEl.innerHTML = examTypeOptions;
+    buildClassTabs();
+    populateClassDropdowns();
+    populateLevelDropdowns(); 
+}
+// Exam type hint
+const hintEl = document.getElementById('examTypeHint');
+if (hintEl) {
+    hintEl.textContent = isHigherLevel
+        ? '💡 CAT 1 & CAT 2 are continuous assessments. End of Semester is the main exam.'
+        : '💡 CAT and Joint are continuous assessments. Mid Term and End Term are main exams.';
+}
+
+// Update total marks based on exam type selection
+const examTypeSelect = document.getElementById('examType');
+if (examTypeSelect) {
+    examTypeSelect.addEventListener('change', function() {
+        const totalMarksInput = document.getElementById('examTotalMarks');
+        const val = this.value;
+        if (isHigherLevel) {
+            if (val.includes('CAT')) { totalMarksInput.value = 30; }
+            else if (val.includes('End of Semester')) { totalMarksInput.value = 70; }
+            else { totalMarksInput.value = 100; }
+        } else {
+            if (val === 'CAT' || val === 'Joint Exam') { totalMarksInput.value = 50; }
+            else if (val === 'Mid Term') { totalMarksInput.value = 100; }
+            else if (val === 'End Term') { totalMarksInput.value = 100; }
+            else { totalMarksInput.value = 100; }
+        }
+    });
+}
+// ── DASHBOARD ──
+async function loadDashboard() {
+    try {
+        const res = await fetch('http://localhost:5000/api/dashboard', {
+            headers: { 'x-auth-token': token }
+        });
+        const data = await res.json();
+
+        // Update stat cards
+        document.getElementById('studentCount').textContent = data.counts.students;
+        document.getElementById('teacherCount').textContent = data.counts.teachers;
+        document.getElementById('parentCount').textContent = data.counts.parents;
+        document.getElementById('activeCount').textContent = data.counts.activeStudents;
+        document.getElementById('dashFeesCollected').textContent =
+            `KES ${data.fees.totalCollected.toLocaleString()}`;
+        document.getElementById('dashFeesBalance').textContent =
+            `KES ${data.fees.balance.toLocaleString()}`;
+        document.getElementById('dashFeesBalance').style.color =
+            data.fees.balance > 0 ? '#dc2626' : '#166534';
+
+        // Class population chart
+        renderBarChart('classPopChart', data.classPopulation.map(c => ({
+            label: c.grade_level,
+            value: parseInt(c.count),
+            max: Math.max(...data.classPopulation.map(x => parseInt(x.count))),
+            colorClass: 'bar-blue'
+        })));
+
+        // Gender breakdown
+        const genderColors = { male: 'bar-blue', female: 'bar-purple', null: 'bar-yellow' };
+        const totalGender = data.genderBreakdown.reduce((s, g) => s + parseInt(g.count), 0);
+        document.getElementById('genderChart').innerHTML = `
+            <div class="donut-wrap">
+                ${data.genderBreakdown.map(g => {
+                    const pct = totalGender > 0 ? Math.round((parseInt(g.count) / totalGender) * 100) : 0;
+                    const colorMap = { male: '#2563eb', female: '#7e22ce', null: '#d97706' };
+                    const label = g.gender ? g.gender.charAt(0).toUpperCase() + g.gender.slice(1) : 'Unknown';
+                    return `
+                        <div class="donut-item">
+                            <div class="donut-dot" style="background:${colorMap[g.gender] || '#64748b'};"></div>
+                            <div class="donut-text">${label}</div>
+                            <div class="donut-count">${g.count} (${pct}%)</div>
+                        </div>
+                        <div class="bar-track" style="margin-bottom:8px;">
+                            <div class="bar-fill ${genderColors[g.gender] || 'bar-yellow'}"
+                                style="width:${pct}%;"></div>
+                        </div>`;
+                }).join('')}
+                <div style="font-size:12px;color:#64748b;margin-top:4px;">Total: ${totalGender} students</div>
+            </div>`;
+
+        // Fee collection chart
+        const maxFee = Math.max(...data.feePerClass.map(f => parseFloat(f.expected) || 0), 1);
+        document.getElementById('feeChart').innerHTML = data.feePerClass.length === 0
+            ? '<p style="color:#64748b;font-size:14px;text-align:center;">No fee data yet.</p>'
+            : data.feePerClass.map(f => {
+                const expected = parseFloat(f.expected) || 0;
+                const collected = parseFloat(f.collected) || 0;
+                const pct = expected > 0 ? Math.min(Math.round((collected / expected) * 100), 100) : 0;
+                return `
+                    <div class="bar-wrap">
+                        <div class="bar-label">
+                            <span>${f.grade_level}</span>
+                            <span style="color:#166534;">${pct}%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill ${pct >= 80 ? 'bar-green' : pct >= 50 ? 'bar-yellow' : 'bar-red'}"
+                                style="width:${pct}%;"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+        // Recent exams
+        const examsTbody = document.getElementById('dashRecentExams');
+        if (data.recentExams.length === 0) {
+            examsTbody.innerHTML = '<tr><td colspan="4" class="empty">No exams yet.</td></tr>';
+        } else {
+            examsTbody.innerHTML = data.recentExams.map(e => {
+                const avg = e.avg_score ? parseFloat(e.avg_score) : null;
+                const avgClass = avg ? (avg >= 50 ? 'badge-active' : 'badge-inactive') : '';
+                return `<tr>
+                    <td><strong>${e.exam_name}</strong><br>
+                        <span style="font-size:12px;color:#64748b;">${e.term || ''} ${e.academic_year || ''}</span></td>
+                    <td>${e.class_name}</td>
+                    <td>${avg ? `<span class="badge ${avgClass}">${avg}%</span>` : '—'}</td>
+                    <td>${e.entries}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Recent payments
+        const paymentsTbody = document.getElementById('dashRecentPayments');
+        if (data.recentPayments.length === 0) {
+            paymentsTbody.innerHTML = '<tr><td colspan="4" class="empty">No payments yet.</td></tr>';
+        } else {
+            paymentsTbody.innerHTML = data.recentPayments.map(p => `
+                <tr>
+                    <td>
+                        <strong>${p.student_name}</strong><br>
+                        <span style="font-family:monospace;font-size:11px;color:#64748b;">${p.admission_number}</span>
+                    </td>
+                    <td><strong style="color:#166534;">KES ${parseFloat(p.amount_paid).toLocaleString()}</strong></td>
+                    <td>${p.payment_method || '—'}</td>
+                    <td style="font-size:12px;">${new Date(p.created_at).toLocaleDateString('en-KE')}</td>
+                </tr>`).join('');
+        }
+
+    } catch (err) {
+        console.error('Dashboard load error:', err.message);
+    }
+}
+
+function renderBarChart(containerId, items) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (items.length === 0) {
+        container.innerHTML = '<p style="color:#64748b;font-size:14px;text-align:center;">No data yet.</p>';
+        return;
+    }
+    const colors = ['bar-blue','bar-green','bar-purple','bar-yellow','bar-red'];
+    container.innerHTML = items.map((item, i) => {
+        const pct = item.max > 0 ? Math.round((item.value / item.max) * 100) : 0;
+        return `
+            <div class="bar-wrap">
+                <div class="bar-label">
+                    <span>${item.label}</span>
+                    <span>${item.value}</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill ${item.colorClass || colors[i % colors.length]}"
+                        style="width:${pct}%;"></div>
+                </div>
+            </div>`;
+    }).join('');
+}
+        async function loadAll() {
+    showLoadingState();
+    try {
+        await loadDashboard();
+        await loadStudents();
+        await loadTeachers();
+        await loadParents();
+        await loadStreams();
+        await loadSubjects();
+        await populateTeacherDropdown();
+        await loadFees();
+        await loadExamsModule();
+        populateReportDropdowns();
+    } catch (err) {
+        console.error('Load error:', err);
+    } finally {
+        hideLoadingState();
+    }
+}
+
+function showLoadingState() {
+    document.querySelectorAll('tbody').forEach(tbody => {
+        const cols = tbody.closest('table')?.querySelectorAll('th').length || 4;
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="empty">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+                <div style="width:16px;height:16px;border:2px solid #2563eb;border-top-color:transparent;
+                    border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+                Loading...
+            </div>
+        </td></tr>`;
+    });
+}
+
+function hideLoadingState() {
+    // Data has loaded — tables are already populated
+}
+    </script>
+</body>
+</html>
